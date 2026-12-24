@@ -7,6 +7,6 @@ const nrm=o=>Object.entries(o&&typeof o=='object'?o:{}).filter(([k,v])=>/^[-\w]{
 const XQ='?orderBy=%22%24key%22&limitToLast=80';
 async function pollExtras(){if(!R)return;const base='salas/'+R.code;try{const[ch,rl,cbr]=await Promise.all([dbx('GET',base+'/chat'+XQ),dbx('GET',base+'/rolls'+XQ),dbx('GET',base+'/combate')]);if(!R)return;
 const c=nrm(ch),r=nrm(rl),sc=JSON.stringify(c),sr=JSON.stringify(r);
-if(sc!==R.sc){const first=R.sc==null,old=new Set((R.chat||[]).map(m=>m.id));R.sc=sc;R.chat=c;if(!first&&!eid('chatlist')){const n=c.filter(m=>!old.has(m.id)&&m.p!=myPid()).length;if(n){ui.unread=(ui.unread||0)+n;badgeUpd()}}paintChat()}
-if(sr!==R.sr){const first=R.sr==null;R.sr=sr;R.rolls=r;paintDice();critScan(r,first)}
-const scb=JSON.stringify(cbr||null);if(scb!==R.scb){const o=R.cb||cbN(null);R.scb=scb;R.cb=cbN(cbr);cbChanged(o,R.cb)}}catch(e){}}
+if(sc!==R.sc){const first=R.sc==null,old=new Set((R.chat||[]).map(m=>m.id));R.sc=sc;R.chat=c;if(!first)rMark();if(!first&&!eid('chatlist')){const n=c.filter(m=>!old.has(m.id)&&m.p!=myPid()).length;if(n){ui.unread=(ui.unread||0)+n;badgeUpd()}}paintChat()}
+if(sr!==R.sr){const first=R.sr==null;R.sr=sr;R.rolls=r;if(!first)rMark();paintDice();critScan(r,first)}
+const scb=JSON.stringify(cbr||null);if(scb!==R.scb){const o=R.cb||cbN(null);R.scb=scb;R.cb=cbN(cbr);rMark();cbChanged(o,R.cb)}}catch(e){}}

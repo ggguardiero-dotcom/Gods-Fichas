@@ -8,25 +8,32 @@ ui.sf={nome:getLS('gods-nome')||'',cod:'',char:'',db:''};ui.sr='';ui.serr='';ui.
 const NM2={hp:'Vida',mn:'Mana',fe:'Fé',gr:'Graça'},AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789',PL='abcdefghijkmnpqrstuvwxyz23456789';
 const rgen=(n,al)=>{let s='';const b=new Uint32Array(n);try{crypto.getRandomValues(b)}catch(e){for(let i=0;i<n;i++)b[i]=Math.random()*4294967296}for(let i=0;i<n;i++)s+=al[b[i]%al.length];return s};
 const dbUrl=()=>{if(TESTE)return'local://teste';const u=String(DB_URL||getLS('gods-db')||'').trim().replace(/\/+$/,'');return/^https:\/\/.+/.test(u)?u:''};
-async function dbx(m,path,body){const u=dbUrl();if(!u)throw new Error('sem URL');if(TESTE)return fakeDbx(m,path,body);const qi=path.indexOf('?'),pq=qi<0?path:path.slice(0,qi),qs=qi<0?'':path.slice(qi);const r=await fetch(u+'/'+pq+'.json'+qs,{method:m,cache:'no-store',body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+async function dbx(m,path,body){const u=dbUrl();if(!u)throw new Error('sem URL');if(TESTE)return fakeDbx(m,path,body);const qi=path.indexOf('?'),pq=qi<0?path:path.slice(0,qi),qs=qi<0?'':path.slice(qi);const ac=typeof AbortController=='function'?new AbortController():null,to=ac?setTimeout(()=>ac.abort(),m=='GET'?DBX_TO.get:DBX_TO.set):0;try{const r=await fetch(u+'/'+pq+'.json'+qs,{method:m,cache:'no-store',body:body===undefined?undefined:JSON.stringify(body),signal:ac?ac.signal:undefined});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}catch(e){if(e&&e.name=='AbortError')throw new Error('tempo esgotado');throw e}finally{clearTimeout(to)}}
 const eid=i=>document.getElementById(i);
 const persList=()=>{const l=S.chars.filter(x=>(x.tipo||'pers')=='pers');return l.length?l:S.chars};
 function readSf(){const g=i=>{const e=eid(i);return e&&e.value!=null?String(e.value):null},f=ui.sf;const n=g('sf-nome');if(n!=null)f.nome=n.trim();const c=g('sf-cod');if(c!=null)f.cod=c.toUpperCase().replace(/[^A-Z0-9]/g,'');const ch=g('sf-char');if(ch!=null)f.char=ch;const d=g('sf-db');if(d!=null)f.db=d.trim();return f}
-let rtm=null,rbusy=false,rlast=0,rsyncT=null,rdirty=false;
+let rtm=null,rbusy=false,rbusyT=0,rtok=0,ract=Date.now(),rlast=0,rsyncT=null,rdirty=false;
+/* limites de tempo das consultas (ms): leitura / escrita. Podem ser trocados no console para testes */
+const DBX_TO={get:10000,set:25000};
+/* intervalo entre consultas: rápido quando há atividade, mais lento quando nada muda ou a aba está em segundo plano */
+function pollDelay(){if(typeof document!='undefined'&&document.hidden)return 8000;const idle=Date.now()-ract;return idle<30000?2000:idle<120000?3500:5000}
+const rMark=()=>{ract=Date.now()};
+document.addEventListener('pointerdown',rMark,true);document.addEventListener('keydown',rMark,true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){rMark();if(R)tick()}});
 const rActive=()=>{const a=document.activeElement;return!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))};
 function soft(){if(rActive()||dg||pn||pz||sd){rdirty=true;return}render()}
 document.addEventListener('focusout',()=>{if(rdirty){setTimeout(()=>{if(!rActive()){rdirty=false;render()}},60)}});
 function netChip(ok){ui.rnet=ok;const e=eid('rnet');if(e)e.textContent=ok?'🟢 conectado':'🔴 sem conexão'}
 let somT=null;
-function startRoom(){stopRoom();if(!R)return;rtm=setInterval(tick,2000);if(R.role=='p')somT=setInterval(()=>{pollSom();pollShow()},1000);tick()}
-function stopRoom(){clearInterval(rtm);rtm=null;clearInterval(somT);somT=null;try{sndStopAll()}catch(e){}try{const o=document.getElementById('shov');if(o)o.remove()}catch(e){}try{const o=document.getElementById('stopov');if(o)o.remove()}catch(e){}}
+function startRoom(){stopRoom();if(!R)return;const my=++rtok;const loop=async()=>{if(my!==rtok||!R)return;try{await tick()}catch(e){}if(my!==rtok)return;rtm=setTimeout(loop,pollDelay())};rtm=setTimeout(loop,0);if(R.role=='p')somT=setInterval(()=>{pollSom();pollShow()},1000)}
+function stopRoom(){rtok++;clearTimeout(rtm);rtm=null;clearInterval(somT);somT=null;try{sndStopAll()}catch(e){}try{const o=document.getElementById('shov');if(o)o.remove()}catch(e){}try{const o=document.getElementById('stopov');if(o)o.remove()}catch(e){}}
 function roomGone(msg){stopRoom();R=null;saveR();ui.serr=msg||'';ui.sr='';ui.view='sala';render()}
-async function tick(){if(rbusy||!R)return;rbusy=true;try{const base='salas/'+R.code;const m=await dbx('GET',base+'/meta');
+async function tick(){if((rbusy&&Date.now()-rbusyT<40000)||!R)return;rbusy=true;rbusyT=Date.now();try{const base='salas/'+R.code;R.mn=(R.mn||0)+1;let m;if(R.mc===undefined||R.mn%3==1){m=await dbx('GET',base+'/meta');R.mc=m}else m=R.mc;
 if(!R)return;
 if(m===null){roomGone(R.role=='m'?'Esta sala não existe mais.':'A sala foi encerrada pelo mestre.');return}
-if(R.role=='m'){const st=cleanSt(await dbx('GET',base+'/status')||{});const pend=JSON.stringify(Object.entries(ui.pend).map(([p,t])=>Date.now()-t<9000));const chf=await syncFotos(st);const sig=stSig(st)+pend;R.st=st;if(sig!==R.sig||chf){R.sig=sig;softS()}}
+if(R.role=='m'){const st=cleanSt(await dbx('GET',base+'/status')||{});const pend=JSON.stringify(Object.entries(ui.pend).map(([p,t])=>Date.now()-t<9000));const chf=await syncFotos(st);const sig=stSig(st)+pend;R.st=st;if(sig!==R.sig||chf){R.sig=sig;rMark();softS()}}
 else{if(m.rm&&m.rm[R.pid]){roomGone('O mestre removeu você da sala.');return}
-const st=cleanSt(await dbx('GET',base+'/status')||{});const chf=await syncFotos(st);const sig=stSig(st);R.st=st;if(sig!==R.sig||chf){R.sig=sig;(ui.view=='sala'&&eid('plist'))?paintPlayers():softS()}
+const st=cleanSt(await dbx('GET',base+'/status')||{});const chf=await syncFotos(st);const sig=stSig(st);R.st=st;if(sig!==R.sig||chf){R.sig=sig;rMark();(ui.view=='sala'&&eid('plist'))?paintPlayers():softS()}
 const aj=await dbx('GET',base+'/ajustes/'+R.pid);if(aj)await aplicarAjustes(aj);
 if(Date.now()-rlast>12000){await dbx('PATCH',base+'/status/'+R.pid,{t:Date.now()});rlast=Date.now()}}
 await pollExtras();netChip(true)}catch(e){netChip(false)}finally{rbusy=false}}

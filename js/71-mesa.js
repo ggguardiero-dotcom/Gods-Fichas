@@ -5,6 +5,8 @@ let dg=null,pn=null,sd=null;
 const ZMIN=.25,ZMAX=2;
 function zm(){const z=+bd().zm;return z>=ZMIN&&z<=ZMAX?z:1}
 function zlab(){const e=eid('zl');if(e)e.textContent=Math.round(zm()*100)+'%'}
+/* zoom: vários eventos de roda/pinça no mesmo quadro de tela viram uma única atualização */
+let zq=null;function zoomSoon(nz,mx,my){if(!zq){zq={nz,mx,my};requestAnimationFrame(()=>{const q=zq;zq=null;if(q)setZoom(q.nz,q.mx,q.my)})}else{zq.nz=nz;zq.mx=mx;zq.my=my}}
 function setZoom(nz,mx,my){const bo=eid('board'),b=bd(),z=zm();nz=Math.max(ZMIN,Math.min(ZMAX,nz));if(Math.abs(nz-z)<1e-4)return;
 if(!bo){b.zm=nz;return}if(mx==null){mx=bo.clientWidth/2;my=bo.clientHeight/2}
 const px=(bo.scrollLeft+mx)/z,py=(bo.scrollTop+my)/z;b.zm=nz;const s=eid('bsz'),n=eid('bin');if(s){s.style.width=BW*nz+'px';s.style.height=BH*nz+'px'}if(n)n.style.transform='scale('+nz+')';
