@@ -1,0 +1,26 @@
+/* 55-rolagens — Rolagens de dados */
+function roll(l,m,ch){ch=ch||cc();const bd=(ch&&ch.bd)||{},bn=Math.round(+bd.n)||0,at=A.find(x=>l.endsWith(x[1])||l.endsWith(x[1]+')'));m=+m||0;if(bn&&bd.a&&(bd.a=='*'||(at&&at[0]==bd.a))){m+=bn;l+=` [bônus ${bn>0?'+':''}${bn}]`}
+const n=ui.adv?2:1,d=[...Array(n)].map(()=>1+Math.floor(Math.random()*50)),v=ui.adv>0?Math.max(...d):ui.adv<0?Math.min(...d):d[0],t=v+m;
+$('#res').innerHTML=`<b>${E(l)}</b>: d50 ${n>1?`(${d.join(', ')}) `:''}<b class="big">${v}</b> ${m<0?'−':'+'} ${Math.abs(m)} = <b class="big">${t}</b> ${v==50?'⭐ Crítico':v==1?'💀 Falha Catastrófica':t>=31?'✅':'⚠️'}`;logRoll({k:'t',l:xs(l,80),d:d,v:v,b:m,t:t,a:ui.adv|0});return{v,t,m}}
+const HK=[['d','⚔️ Dano'],['c','💚 Cura'],['b','🛡️ Barreira']],hkn=v=>(HK.find(x=>x[0]==v)||['','Efeito'])[1];
+function evalD(str){const dd=[];let r=String(str||'').replace(/\s/g,'').replace(/(\d*)d(\d+)/gi,(x,n,f)=>{n=Math.min(+n||1,100);f=Math.max(1,Math.min(+f,1000));let t=0;for(let i=0;i<n;i++){const q=1+Math.floor(Math.random()*f);dd.push(q);t+=q}return t});
+if(!r||!/^[+-]?\d+([+-]\d+)*$/.test(r))return null;const t=(r.match(/[+-]?\d+/g)||[]).reduce((a,x)=>a+(+x),0),sd=dd.reduce((a,x)=>a+x,0);return{t,dd,fl:t-sd}}
+const evalF=str=>{const o=evalD(str);return o?o.t:null};
+function dmgCalc(h,c){const raw=String(h.dm||'').replace(/\s/g,'');if(!c||!raw||!/^[+-]?(\d*d\d+|\d+)([+-](\d*d\d+|\d+))*$/i.test(raw))return null;
+const dice=[];let flat=0;(raw.match(/[+-]?(\d*d\d+|\d+)/gi)||[]).forEach(t=>{const m=/^([+-]?)(\d*)d(\d+)$/i.exec(t);if(m){dice.push((m[1]=='-'?'-':dice.length?'+':'')+(m[2]||'1')+'d'+m[3])}else flat+=parseInt(t,10)});
+const k=calc(c),at=A.find(x=>x[0]==h.da),av=at?(+(k.tot||{})[h.da]||0):0,sk=(c.tipo||'pers')=='pers'&&h.dp&&skl(c).includes(h.dp)?h.dp:'',sv=sk?(BON[k.lv(sk)]||0):0;
+let ex='';if(rfAsp(h)&&rfAuto(h)){const dl=dice.length?dice[0].replace(/^[+-]?\d*d/,''):'6';ex='+1d'+(+dl||rfDef(h))}
+const tot=flat+av+sv,txt=dice.join('')+ex+(tot?(tot>0?'+':'−')+Math.abs(tot):'');
+const parts=[dice.join('')+ex,flat?(flat>0?'+':'−')+Math.abs(flat)+' fixo':'',at?'+'+av+' '+at[1]:'',sk?'+'+sv+' '+sk:''].filter(Boolean).join(' ');
+return{txt:txt||String(flat),parts}}
+function hRollBtn(h,i,a,cid,c){if(!h.dk||!String(h.dm||'').trim())return'';const at=A.find(x=>x[0]==h.da),dc=c?dmgCalc(h,c):null;return`<button class="${cid?'sm':''}" data-a="${a}" data-i="${i}" ${cid?`data-cid="${cid}"`:''} style="background:var(--${h.dk=='d'?'bad':h.dk=='c'?'hp':'mn'});color:#fff" title="${dc?E('Lançar '+hkn(h.dk)+': '+dc.parts):'Lançar '+hkn(h.dk)}">🎲 ${hkn(h.dk)} ${dc?E(dc.txt):E(h.dm)+(at?' +'+at[1]:'')+(h.dp?' +'+E(h.dp):'')}</button>`}
+function rollFree(n){const a=ui.adv|0,q=a?2:1,d=[...Array(q)].map(()=>1+Math.floor(Math.random()*n)),v=a>0?Math.max(...d):a<0?Math.min(...d):d[0],who=R&&R.role=='m'?'🧙':'🎲';
+$('#res').innerHTML=`<b>d${n}</b>${q>1?' ('+d.join(', ')+')':''}: <b class="big">${v}</b>${a>0?' <small>(vantagem)</small>':a<0?' <small>(desvantagem)</small>':''}`;logRoll({k:'f',l:'d'+n,f:n,d:d,v:v,b:0,t:v,a:a})}
+function rollHab(c,i){const h=c&&c.hab[i];if(!h||!h.dk)return;if(rfAsp(h)&&rfAuto(h)&&!h.rfp){$('#res').innerHTML=`⚠️ <b>${E(h.n)}</b>: Reforço selecionado — clique em ▶ Usar primeiro (a Mana do Reforço é paga ao usar) ou cancele o Reforço.`;return}
+const rfOn=!!rfAsp(h)&&rfAuto(h)&&!!h.rfp,dm=rfOn?String(h.dm)+'+1d'+rfFaces(h.dm,rfDef(h)):h.dm;if(rfOn){h.rf='';h.rfp=0}const o=evalD(dm);if(!o){$('#res').innerHTML=`⚠️ <b>${E(h.n)}</b>: valor inválido "${E(h.dm)}". Use algo como 2d6+3.`;return}
+const k=calc(c),at=A.find(x=>x[0]==h.da),av=at?(+(k.tot||{})[h.da]||0):0,sk=(c.tipo||'pers')=='pers'&&h.dp&&skl(c).includes(h.dp)?h.dp:'',sv=sk?(BON[k.lv(sk)]||0):0,t=o.t+av+sv;
+const parts=[o.dd.length?'('+o.dd.join(', ')+')':'',o.fl?(o.fl>0?'+ ':'− ')+Math.abs(o.fl):'',at?'+ '+at[1]+' '+av:'',sk?'+ '+sk+' '+sv:''].filter(Boolean).join(' ');
+$('#res').innerHTML=`${hkn(h.dk)} — <b>${E(h.n)}</b>${rfOn?' ⚡':''} ${E(dm)}: 🎲 ${E(parts)} = <b class="big">${t}</b>`;
+logRoll({k:'h',y:h.dk,l:xs(c.nome+' · '+h.n+(rfOn?' ⚡Reforço':''),70),f:xs(dm,30),dd:o.dd.slice(0,40),fl:o.fl,an:at?at[1]:'',av,sk:xs(sk,30),sv,t})}
+function rollDmg(w,c){const rfOn=+w.rfa>0&&/d\d+/i.test(w.d||'');if(rfOn){const ch=c||cc(),k=calc(ch),mx=k.mnM,cur=ch.mn??mx;if(cur<1){$('#res').innerHTML=`⚠️ <b>${E(w.n||'Arma')}</b>: Mana insuficiente para o Reforço (você tem ${cur}, custa 1). Cancele o ⚡ ou recupere Mana.`;return}ch.mn=cur-1}
+const wd=rfOn?String(w.d)+'+1d'+rfFaces(w.d):w.d;if(w.rfa)w.rfa=0;const o=evalD(wd)||{t:0,dd:[],fl:0},ds=(o.dd.length?'('+o.dd.join(', ')+')':'')+(o.fl?' '+(o.fl>0?'+ ':'− ')+Math.abs(o.fl):'');$('#res').innerHTML=`<b>${E(w.n||'Dano')}</b>${rfOn?' ⚡ (−1 Mana)':''} ${E(wd)}: 🎲 ${E(ds)} = <b class="big">${o.t}</b>`;logRoll({k:'d',l:xs((w.n||'Dano')+(rfOn?' ⚡Reforço':''),60),f:xs(wd,40),dd:o.dd.slice(0,40),fl:o.fl,t:o.t})}

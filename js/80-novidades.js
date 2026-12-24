@@ -1,0 +1,13 @@
+/* 80-novidades — Log de mudanças (Novidades) */
+const CHLOG=[
+'Site mais leve e rápido: imagens em arquivos separados e código organizado em módulos',
+'Abas do Livro enquadradas em grade (6 por linha no computador, 3 no celular)',
+'Mapa de Esperia com zoom pelo scroll e arrasto com o botão direito',
+'Imagens dos deuses sem cortes no "Saber mais"',
+'Janela com o resultado a cada sorteio do personagem aleatório',
+'Imagens das raças lado a lado no "Saber mais"',
+'Imagens dos deuses na descrição, na lista e no Livro',
+'Novo campo Idade na aba Geral',
+'Sons de roleta, de cliques e de troca de aba',
+'Personagem aleatório com roletas de raça, classe, deus, ocupação e habilidades'];
+function clOpen(){const old=document.getElementById('clg');if(old)old.remove();const v=document.createElement('div');v.id='clg';v.className='mod';v.setAttribute('data-a','chx');v.innerHTML='<div class="card lvcm" data-a="noop"><div class="fl" style="justify-content:space-between;position:sticky;top:-12px;background:var(--card);padding:6px 0;margin-top:-6px;z-index:1"><b style="font-size:17px">🆕 Novidades</b><button data-a="chx" style="background:var(--line);color:var(--ink)" title="Fechar">✕</button></div><p class="mut" style="margin:4px 0 8px">Últimas 10 atualizações, da mais recente para a mais antiga:</p>'+'<ul style="margin:6px 0 0;padding-left:20px">'+CHLOG.map(x=>'<li style="margin:6px 0">'+E(x)+'</li>').join('')+'</ul>'+'</div>';document.body.appendChild(v)}

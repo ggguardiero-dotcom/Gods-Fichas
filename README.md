@@ -1,6 +1,46 @@
 # Gods — Fichas
 
-Gerenciador de fichas do RPG "Gods" (Arquivos de Cronus). App de arquivo único: `index.html`.
+Gerenciador de fichas do RPG **Gods** (Arquivos de Cronus). Site estático: HTML + CSS + JavaScript puro, sem build e sem dependências para rodar.
 
-- Abra o `index.html` no navegador ou publique em qualquer hospedagem estática (Netlify, GitHub Pages).
-- Sem build e sem dependências.
+## Como publicar
+Publique a pasta inteira em qualquer hospedagem estática. No Netlify: *Add new site → Import from Git*, deixando *Build command* e *Publish directory* vazios.
+
+## Organização
+
+```
+index.html      só a estrutura (carrega CSS e os módulos JS)
+css/estilo.css  todos os estilos
+img/            imagens (deuses/, racas/, icones/, mapa-esperia.jpg)
+js/             módulos, carregados na ordem do nome do arquivo
+tests/          testes automáticos
+```
+
+Os módulos de `js/` são scripts comuns que compartilham o mesmo escopo global, então **a ordem importa**: o prefixo numérico define quando cada um carrega.
+
+| Prefixo | Assunto |
+|---|---|
+| `01` | Tema (cores) |
+| `10`–`15` | Dados e regras: raças, classes, deuses, perícias, lojas, ocupações, estado global |
+| `20`–`21` | Modo de teste local e backup automático |
+| `30` | Cálculos de ficha e componentes de interface |
+| `40`–`41` | Livro (Arquivos de Cronus) |
+| `50`–`57` | Ficha: renderização, abas, exportar/importar, rolagens, ações (`act`) |
+| `60`–`65` | Sala online (Firebase), chat, turnos, lista suspensa |
+| `70`–`73` | Mesa do mestre, backup da mesa, reforço, janelas |
+| `80`–`81` | Novidades (log de mudanças) e mapa com zoom |
+| `90`–`91` | Aleatorizador de personagem e painel sonoro |
+
+### Regras para não virar espaguete
+- Código novo vai no módulo do assunto. Se não existir um, crie `js/NN-assunto.js` e ele entra no `index.html` na posição certa.
+- Imagens ficam em `img/`, nunca embutidas em base64.
+- Módulos de lógica ficam abaixo de 30 KB (só arquivos de dados/texto podem ser maiores).
+- Nova ação de botão = novo `case` em `js/56-acoes.js` (atenção: cada nome de `data-a` precisa ser único).
+- Atualizou algo visível? Acrescente uma linha no topo de `CHLOG` em `js/80-novidades.js` e tire a mais antiga (o log mostra 10).
+
+## Testes
+```
+npm install
+npx playwright install chromium
+npm test
+```
+`tests/estrutura.js` confere a organização dos arquivos; `smoke.js`, `pw86.js` e `recursos.js` abrem o site num Chromium de verdade. O GitHub roda tudo a cada envio (`.github/workflows/testes.yml`).

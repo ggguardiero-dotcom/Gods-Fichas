@@ -1,0 +1,6 @@
+/* 62-alerta-critico — Alerta de crítico */
+/* ===== ALERTA DE CRÍTICO (só rolagens de jogadores) ===== */
+function critScan(r,first){const seen=R.rseen||(R.rseen=new Set());r.forEach(x=>{if(seen.has(x.id))return;seen.add(x.id);if(first||(x.sec&&R.role!='m'))return;const luck=x.k=='f'&&+x.f==100;if(x.k&&x.k!='t'&&!luck)return;if(Date.now()-(+x.ts||0)>20000)return;const v=+x.v;if(luck?(v==100||v==1):(v==50||v==1))critShow(luck?v==1:v==50,(x.m?'🧙 ':'')+xs(x.n,40),xs(x.pn,30),!!x.sec,luck)})}
+function critShow(good,nome,pn,sec,luck){let e=eid('critov');if(e)e.remove();e=document.createElement('div');e.id='critov';e.style.setProperty('--cvc',good?'#ffd23f':'#ff4d4d');
+e.innerHTML=`<div class="cv">${luck?`<div class="cv-i cv3"><span>${good?'⭐':'💀'}</span><span>${good?'⭐':'💀'}</span><span>${good?'⭐':'💀'}</span></div><div class="cv-t">${good?'MUITA SORTE!':'MUITO AZAR!'}</div>`:`<div class="cv-i">${good?'⭐':'💀'}</div><div class="cv-t">${good?'CRÍTICO!':'FALHA CATASTRÓFICA!'}</div>`}<div class="cv-w">${E(nome)}${pn&&pn!=nome?' <small>('+E(pn)+')</small>':''}<br><small>${luck?(good?'d100: 1! Que sorte!':'d100: 100... Que azar!'):(good?'teve sorte!':'teve azar...')}${sec?' · 🔒 só você vê':''}</small></div></div>`;
+document.body.appendChild(e);clearTimeout(critShow._t);critShow._t=setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),550)},2800)}

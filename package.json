@@ -1,0 +1,12 @@
+{
+  "name": "gods-fichas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gods — Fichas: gerenciador de fichas do RPG Gods (site estático, sem build)",
+  "scripts": {
+    "test": "node tests/estrutura.js && node tests/run.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.48.0"
+  }
+}
