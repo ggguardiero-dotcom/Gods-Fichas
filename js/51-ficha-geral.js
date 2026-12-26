@@ -38,7 +38,7 @@ function tAtrS(c,k){const ini=c.tipo=='ini';return`<div class="card"><b>📊 Atr
 const fmtR=t=>E(t).replace(/\*\*([^*\n]+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*\n]+?)\*/g,'$1<i>$2</i>').replace(/\n/g,'<br>');
 const gp=(o,p)=>String(p).split('.').reduce((a,x)=>a==null?a:a[x],o);
 const imgOk=s=>typeof s=='string'&&/^data:image\//.test(s);
-function stripImg(c){const o={...c,foto:'',notaI:'',notaX:[]};['armad','acess','armas','itens','cons','notas','rel','hab'].forEach(l=>{if(Array.isArray(c[l]))o[l]=c[l].map(x=>({...x,img:'',ex:[]}))});return o}
+function stripImg(c){const o={...c,foto:'',notaI:'',notaX:[]};['armad','acess','armas','itens','cons','notas','rel','hab'].forEach(l=>{if(Array.isArray(c[l]))o[l]=c[l].map(x=>({...x,img:'',ex:[],sndf:''}))});return o}
 function imgFile(f,max,q,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.width*s));cv.height=Math.max(1,Math.round(im.height*s));const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);cb(cv.toDataURL('image/jpeg',q))};im.onerror=()=>cb('');im.src=r.result};r.onerror=()=>cb('');r.readAsDataURL(f)}
 const HASF=t=>/\*[^*\n]+\*/.test(t||'');
 function rich(path,val,min,ph){const id='rt-'+String(path).replace(/[^\w]/g,'_'),has=HASF(val);

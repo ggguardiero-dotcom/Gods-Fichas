@@ -59,5 +59,40 @@ ok(sem.s2&&sem.s2.s=='espada'&&!sem.s2.i&&sem.tocou.includes('espada'),'arma: to
 const mu=await p.evaluate(async code=>{window.TOC=[];R=window.RM;const c=S.chars[0];c.mn=calc(c).mnM;ui.view='';ui.tab='hab';ui.hi=0;render();document.querySelector('[data-a=usar][data-i="0"]').click();await new Promise(r=>setTimeout(r,500));
  const sh=await dbx('GET','salas/'+code+'/show');return{ov:!!document.getElementById('shov'),sh,tocou:TOC.slice()}},sala);
 ok(mu.sh&&mu.sh.m===1&&mu.sh.i&&!mu.ov&&mu.tocou.includes('fogo'),'mestre usa: ouve o som, não vê a própria imagem, e a sala recebe');
+// 9) importar um som próprio na habilidade e na arma
+const wav=n=>{const b=Buffer.alloc(44+n*2);b.write('RIFF',0);b.writeUInt32LE(36+n*2,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(8000,24);b.writeUInt32LE(16000,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(n*2,40);for(let i=0;i<n;i++)b.writeInt16LE(Math.round(Math.sin(i/6)*12000),44+i*2);return b};
+await p.evaluate(()=>{R=null;ui.view='';ui.tab='hab';ui.hi=1;const c=S.chars[0];c.hab[1].o=1;render()});await W(200);
+const inp=await p.$('input[data-a=fxfile][data-t=hab][data-i="1"]');
+await inp.setInputFiles({name:'ataque_forte.wav',mimeType:'audio/wav',buffer:wav(4000)});await W(500);
+const im=await p.evaluate(()=>{const h=S.chars[0].hab[1],sel=document.querySelector('select[data-b="hab.1.snd"]');return{snd:h.snd,n:h.sndn,tem:/^data:audio\/wav/.test(h.sndf||''),opt:sel&&[...sel.options].map(o=>o.textContent.trim()).filter(t=>/Ataque/i.test(t)),val:sel&&sel.value,del:!!document.querySelector('[data-a=fxdel][data-t=hab][data-i="1"]')}});
+ok(im.snd=='meu'&&im.tem&&im.n=='ataque forte','importou o som na habilidade ('+im.n+')');
+ok(im.opt&&im.opt.length==1&&im.val=='meu'&&im.del,'o som importado aparece no seletor, já escolhido, com botão de remover');
+// arquivo grande demais e arquivo que não é som
+await (await p.$('input[data-a=fxfile][data-t=hab][data-i="1"]')).setInputFiles({name:'grande.wav',mimeType:'audio/wav',buffer:wav(230000)});await W(400);
+const big=await p.evaluate(()=>({res:document.getElementById('res').textContent,n:S.chars[0].hab[1].sndn}));
+ok(/grande demais/.test(big.res)&&big.n=='ataque forte','arquivo acima de 400 KB é recusado e o som anterior fica');
+const inp2=await p.$('input[data-a=fxfile][data-t=hab][data-i="1"]');
+await inp2.setInputFiles({name:'nota.txt',mimeType:'text/plain',buffer:Buffer.from('oi')});await W(300);
+ok(await p.evaluate(()=>/não parece ser um som/.test(document.getElementById('res').textContent)),'arquivo que não é som é recusado');
+// toca o som importado e avisa a sala
+const imp=await p.evaluate(async code=>{window.TOC=[];const o=window.sndRun;window.sndRun=function(d,l,v,n){TOC.push('run:'+n+':'+/^data:audio/.test(d));return o.apply(this,arguments)};
+ R=window.RA;const c=S.chars[0];c.mn=calc(c).mnM;ui.hi=1;ui.view='';ui.tab='hab';render();document.querySelector('[data-a=usar][data-i="1"]').click();await new Promise(r=>setTimeout(r,600));
+ const sh=await dbx('GET','salas/'+code+'/show'),sons=sh&&sh.sid?await dbx('GET','salas/'+code+'/sons/'+sh.sid):null;
+ const strip=stripImg(c);return{toc:TOC.slice(),sh,son:sons&&/^data:audio\//.test(sons.d),strip:strip.hab[1].sndf,orig:!!c.hab[1].sndf}},sala);
+ok(imp.toc.some(x=>x.startsWith('run:ataque forte:true')),'ao usar, toca o arquivo importado');
+ok(imp.sh&&imp.sh.sid&&imp.sh.sn=='ataque forte'&&!imp.sh.s&&imp.son,'a sala recebe o aviso e o arquivo de som');
+ok(imp.strip===''&&imp.orig,'o arquivo de som não vai junto na ficha sincronizada com o mestre');
+// outro jogador baixa e toca
+const rx=await p.evaluate(async code=>{window.TOC=[];R=window.RB;R.shk='antigo';await pollShow();await new Promise(r=>setTimeout(r,500));return TOC.slice()},sala);
+ok(rx.some(x=>x.startsWith('run:ataque forte:true')),'outro jogador baixa e toca o som importado');
+// usar de novo não envia o arquivo outra vez (mesmo nome de som na sala)
+const up=await p.evaluate(async code=>{R=window.RA;const c=S.chars[0];c.mn=calc(c).mnM;const a=await dbx('GET','salas/'+code+'/sons');document.querySelector('[data-a=usar][data-i="1"]').click();await new Promise(r=>setTimeout(r,400));const b=await dbx('GET','salas/'+code+'/sons');return[Object.keys(a).length,Object.keys(b).length]},sala);
+ok(up[0]==1&&up[1]==1,'o mesmo arquivo é enviado à sala uma vez só');
+// arma e remoção
+await p.evaluate(()=>{R=null;ui.tab='eq';render()});await W(200);
+await (await p.$('input[data-a=fxfile][data-t=arma][data-i="0"]')).setInputFiles({name:'golpe.wav',mimeType:'audio/wav',buffer:wav(3000)});await W(400);
+ok(await p.evaluate(()=>{const w=S.chars[0].armas[0];return w.snd=='meu'&&w.sndn=='golpe'}),'arma: importa o som também');
+await p.evaluate(()=>document.querySelector('[data-a=fxdel][data-t=arma][data-i="0"]').click());await W(300);
+ok(await p.evaluate(()=>{const w=S.chars[0].armas[0];return !w.sndf&&w.snd==''}),'🗑️ remove o som importado');
 ok(errs.length==0,'sem erros de JavaScript '+errs.join('; '));
 await br.close();console.log(falhas?'FALHOU':'TUDO OK');process.exit(falhas?1:0)})()

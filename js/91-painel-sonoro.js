@@ -78,7 +78,7 @@ if(!ev||typeof ev!='object'||!ev.k){R.shk=R.shk||'';return}
 if(R.shk===undefined){R.shk=ev.k;return}
 if(ev.k===R.shk)return;R.shk=ev.k;
 if(ev.p&&ev.p===myPid())return;if(R.role=='m'&&!ev.p)return;
-if(ev.s&&SFXF[ev.s])fxPlay(ev.s);
+if(ev.s&&SFXF[ev.s])fxPlay(ev.s);else if(ev.sid)fxRemote(ev);
 if(!/^[-\w]{3,60}$/.test(String(ev.i||'')))return;
 let u=ICACHE[ev.i];if(!u){const v=await dbx('GET','salas/'+R.code+'/imgs/'+ev.i);if(imgOk(v)){u=v;ICACHE[ev.i]=v}}
 if(u)showOv(u,+ev.d>0?Math.min(+ev.d,10000):0)}catch(e){}finally{shBusy=false}}

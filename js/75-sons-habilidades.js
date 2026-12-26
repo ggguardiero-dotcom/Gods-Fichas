@@ -5,8 +5,10 @@ const SFX=[
 ['Elementos',[['fogo','🔥 Fogo'],['gelo','❄️ Gelo'],['raio','⚡ Raio'],['agua','💧 Água'],['vento','🌪️ Vento'],['terra','🪨 Terra']]],
 ['Magia',[['magia','✨ Magia'],['cura','💚 Cura'],['barreira','🔰 Barreira'],['buff','⬆️ Buff'],['debuff','⬇️ Debuff'],['controle','⛓️ Controle'],['sombra','🌑 Sombra'],['divino','🙏 Divino'],['rugido','🐾 Rugido'],['sino','🔔 Sino']]]];
 const SFXID=SFX.flatMap(g=>g[1].map(x=>x[0]));
-const sfxOpts=sel=>`<option value="">— sem som —</option>`+SFX.map(([g,l])=>`<optgroup label="${g}">${l.map(([v,n])=>`<option value="${v}" ${sel==v?'selected':''}>${n}</option>`).join('')}</optgroup>`).join('');
-const sfxSel=(path,sel,t,i)=>`<label class="fl" style="gap:6px;margin-top:6px"><small>🔊 Som ao usar</small><select data-b="${path}" style="flex:1;min-width:0">${sfxOpts(sel)}</select><button type="button" class="sm" data-a="fxp" data-t="${t}" data-i="${i}" title="Ouvir o som">▶</button></label>`;
+const sfxOpts=(sel,meu)=>`<option value="">— sem som —</option>`+(meu?`<option value="meu" ${sel=='meu'?'selected':''}>📁 ${E(meu)}</option>`:'')+SFX.map(([g,l])=>`<optgroup label="${g}">${l.map(([v,n])=>`<option value="${v}" ${sel==v?'selected':''}>${n}</option>`).join('')}</optgroup>`).join('');
+const FX_MAX=4e5;
+const sfxSel=(t,i,o)=>{const path=(t=='hab'?'hab.':'armas.')+i+'.snd',meu=/^data:audio\//.test(o.sndf||'');
+return`<div class="fl" style="gap:6px;margin-top:6px;flex-wrap:wrap"><small>🔊 Som ao usar</small><select data-b="${path}" style="flex:1;min-width:130px">${sfxOpts(o.snd,meu?o.sndn:'')}</select><button type="button" class="sm" data-a="fxp" data-t="${t}" data-i="${i}" title="Ouvir o som">▶</button><label class="btnl" style="padding:3px 9px;cursor:pointer" title="Importar um arquivo de som seu (MP3, WAV, OGG… até 400 KB)">📁 Importar<input type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus" hidden data-a="fxfile" data-t="${t}" data-i="${i}"></label>${meu?`<button type="button" class="sm" data-a="fxdel" data-t="${t}" data-i="${i}" title="Remover o som importado" style="background:var(--bad);color:#fff">🗑️</button>`:''}</div>`};
 let FXC=null;
 function fxCtx(){try{if(!FXC)FXC=new(window.AudioContext||window.webkitAudioContext)();if(FXC.state=='suspended')FXC.resume();return FXC}catch(e){return null}}
 document.addEventListener('pointerdown',()=>{fxCtx()},{capture:true,once:true});
@@ -47,9 +49,24 @@ const fxUp=new Map();
 async function shareImg(src){const key=R.code+'|'+src;if(fxUp.has(key))return fxUp.get(key);let u=src;
 if(src.length>700000&&!/^data:image\/gif/.test(src)){u=await new Promise(r=>{fetch(src).then(x=>x.blob()).then(b=>imgFile(new File([b],'i',{type:b.type}),1000,.8,r)).catch(()=>r(''))});if(!u)u=src}
 const r=await dbx('POST','salas/'+R.code+'/imgs',u);if(!r||!r.name)throw 0;ICACHE[r.name]=u;fxUp.set(key,r.name);return r.name}
+/* som de uma habilidade/arma: embutido (id) ou importado pela pessoa (arquivo guardado na própria ficha) */
+const fxOf=o=>o&&o.snd=='meu'&&/^data:audio\//.test(o.sndf||'')?{c:o.sndf,n:xs(o.sndn||'Som',40)}:(o&&SFXF[o.snd]?{s:o.snd}:null);
+function fxGo(f){if(!f)return;if(f.s)fxPlay(f.s);else if(!ui.smute)sndRun(f.c,false,1,f.n)}
+const fxHash=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return 'f'+(h>>>0).toString(36)+t.length.toString(36)},fxSU=new Set();
 /* avisa a sala: som e/ou imagem (não vai para o chat) */
-async function fxBroadcast(s,src){if(!R||!dbUrl())return;try{let nm='';if(src)nm=await shareImg(src);const k=Date.now().toString(36)+Math.random().toString(36).slice(2,5);R.shk=k;
-await dbx('PUT','salas/'+R.code+'/show',{...(nm?{i:nm,d:HAB_IMG_MS}:{}),...(s?{s}:{}),k,t:Date.now(),p:myPid(),m:R.role=='m'?1:0})}catch(e){}}
+async function fxBroadcast(f,src){if(!R||!dbUrl())return;try{let nm='',ex={};if(src)nm=await shareImg(src);
+if(f&&f.s)ex.s=f.s;else if(f&&f.c){const id=fxHash(f.c),key=R.code+id;if(!fxSU.has(key)){await dbx('PUT','salas/'+R.code+'/sons/'+id,{n:f.n,d:f.c});fxSU.add(key)}ex.sid=id;ex.sn=f.n}
+const k=Date.now().toString(36)+Math.random().toString(36).slice(2,5);R.shk=k;
+await dbx('PUT','salas/'+R.code+'/show',{...(nm?{i:nm,d:HAB_IMG_MS}:{}),...ex,k,t:Date.now(),p:myPid(),m:R.role=='m'?1:0})}catch(e){}}
+/* som importado vindo de outra pessoa da sala */
+async function fxRemote(ev){if(ui.smute||!/^[-\w]{2,40}$/.test(String(ev.sid||'')))return;try{let dat=SNDC.get(ev.sid);if(!dat){const x=await dbx('GET','salas/'+R.code+'/sons/'+ev.sid);dat=x&&typeof x.d=='string'&&/^data:audio\//.test(x.d)?x.d:'';if(dat)SNDC.set(ev.sid,dat)}if(dat)sndRun(dat,false,1,xs(ev.sn,40))}catch(e){}}
+/* importar arquivo de som para a habilidade/arma */
+async function fxImport(f,t,i){const c=cc(),o=c&&(t=='hab'?c.hab[i]:c.armas[i]),say=m=>{try{$('#res').innerHTML=m}catch(e){}};if(!o||!f)return;
+if(!sndIs(f)){say('⚠️ Esse arquivo não parece ser um som (use MP3, WAV, OGG…).');return}
+if(f.size>FX_MAX){say('⚠️ <b>'+E(f.name)+'</b> é grande demais ('+Math.round(f.size/1024)+' KB). O limite é 400 KB — use um efeito curto.');return}
+const url=await new Promise(r=>{const x=new FileReader();x.onload=()=>r(String(x.result||''));x.onerror=()=>r('');x.readAsDataURL(f)});if(!url){say('⚠️ Não consegui ler o arquivo.');return}
+const ext=((/\.([a-z0-9]+)$/i.exec(f.name)||[])[1]||'').toLowerCase(),mime=/^audio\//.test(f.type)?f.type:(SNDX[ext]||'audio/mpeg');
+o.sndf=url.replace(/^data:[^;,]*/,'data:'+mime);o.sndn=xs(f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim(),40)||'Som';o.snd='meu';save();render();say('🔊 Som <b>'+E(o.sndn)+'</b> importado.')}
 /* habilidade usada: toca o som e mostra a imagem para a sala */
-function habFx(h){if(!h)return;const s=SFXF[h.snd]?h.snd:'',src=imgOk(h.img)?h.img:'';if(s)fxPlay(s);if(src&&R&&R.role=='p')showOv(src,HAB_IMG_MS);if(s||src)fxBroadcast(s,src)}
-function armaFx(w){const s=w&&SFXF[w.snd]?w.snd:'';if(!s)return;fxPlay(s);fxBroadcast(s,'')}
+function habFx(h){if(!h)return;const f=fxOf(h),src=imgOk(h.img)?h.img:'';fxGo(f);if(src&&R&&R.role=='p')showOv(src,HAB_IMG_MS);if(f||src)fxBroadcast(f,src)}
+function armaFx(w){const f=fxOf(w);if(!f)return;fxGo(f);fxBroadcast(f,'')}
