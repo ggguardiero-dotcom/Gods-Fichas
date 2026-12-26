@@ -125,7 +125,7 @@ await setM('.ppmod input[data-b=mb]',5);await setM('.ppmod input[data-b=md]',2);
 const m1=await p.evaluate(()=>{const c=ppChar();return{mb:c.mb,md:c.md,mo:modOf(c),btn:document.querySelector('.ppgo').textContent,vb:document.querySelector('.ppmod input[data-b=mb]').value,vd:document.querySelector('.ppmod input[data-b=md]').value}});
 ok(m1.mb==5&&m1.md==2&&m1.mo==3,'buff 5 e debuff 2 dão modificador +3 ('+m1.mo+')');
 ok(m1.vb=='5'&&m1.vd=='2','as caixas mantêm o valor depois de atualizar');
-ok(/\+ buff 3/.test(m1.btn),'botão mostra o modificador no total ('+m1.btn.replace(/\s+/g,' ')+')');
+ok(m1.btn.replace(/\s+/g,' ').trim()=='🎲 Rolar d50','botão de rolar sem a descrição pequena ('+m1.btn.replace(/\s+/g,' ').trim()+')');
 const m2=await p.evaluate(async()=>{const k=calc(ppChar());const nl=[];const o=window.logRoll;window.logRoll=function(x){nl.push(x);return o.apply(this,arguments)};
  const bd=ppChar().bd;const bd0=JSON.stringify(bd);ppChar().bd={a:'',n:0};document.querySelector('[data-a=ppr]').click();await new Promise(r=>setTimeout(r,150));window.logRoll=o;ppChar().bd=JSON.parse(bd0);
  const x=nl[0];return{b:x.b,esp:k.tot[ppS().a||(ppS().s?dfaS(ppS().s):A[0][0])]+(ppS().s?BON[k.lv(ppS().s)]:0),l:x.l,t:x.t,v:x.v}});
