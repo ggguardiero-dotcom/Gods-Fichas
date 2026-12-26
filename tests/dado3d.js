@@ -57,7 +57,7 @@ const rx=await p.evaluate(async()=>{document.getElementById('dieov')&&document.g
  const own=window.RA;R=window.RA;await pollExtras();const ownAfter=DC.length;
  return{first,ownCount,n:DC.length,dx:{v:dx.v,who:dx.who},who:wh&&wh.textContent,vv:v&&+v.textContent,ownAfter}});
 ok(rx.first==0,'ao entrar/atualizar, rolagens antigas não disparam o dado');
-ok(rx.n==rx.ownCount+1&&rx.dx.who=='Ana'&&rx.vv==rx.dx.v&&/Ana rolou/.test(rx.who||''),'outro jogador vê o dado e o anúncio "Ana rolou '+rx.vv+'"');
+ok(rx.n==rx.ownCount+1&&rx.dx.who=='Maga'&&rx.vv==rx.dx.v&&/Maga rolou/.test(rx.who||''),'outro jogador vê o dado e o anúncio com o nome do personagem ("Maga rolou '+rx.vv+'"), não o do jogador (Ana)');
 ok(rx.ownAfter==rx.n,'quem rolou não vê o dado duas vezes (o histórico não repete)');
 await W(3500);
 // 6) rolagem escondida do mestre não aparece para jogadores
@@ -69,7 +69,7 @@ await W(3500);
 const vis=await p.evaluate(async()=>{document.getElementById('dieov')&&document.getElementById('dieov').remove();DBUSY=false;DQ.length=0;FXD=0;const n0=DC.length;
  R=window.RM;ui.mrv=true;const c=S.chars[0];roll('NPC — aberto (Força)',2,c);await new Promise(r=>setTimeout(r,500));R=window.RB;await pollExtras();await new Promise(r=>setTimeout(r,300));
  const x=DC[DC.length-1].x;return{n:DC.length-n0,who:x.who}});
-ok(vis.n==2&&vis.who=='Mestre','rolagem aberta do mestre: jogadores veem, anunciando "Mestre"');
+ok(vis.n==2&&vis.who=='Maga','rolagem aberta do mestre: jogadores veem, anunciando o nome da ficha que rolou');
 // 7) histórico de dados: do mais antigo (em cima) para o mais novo (embaixo), rolando até o fim
 const hs=await p.evaluate(async()=>{const o=window.dieRoll;window.dieRoll=function(){};R=window.RA;const c=S.chars[0];ui.view='sala';ui.drw=false;
  for(let i=1;i<=14;i++){logRoll({k:'t',l:'Rolagem '+(i<10?'0':'')+i,d:[10],v:10,b:0,t:10,a:0});await new Promise(r=>setTimeout(r,25))}

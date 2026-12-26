@@ -50,5 +50,5 @@ dies.forEach((d,i)=>{const chosen=n==1||d.val==v&&!dies.slice(0,i).some(x=>x.val
 if(p<1)requestAnimationFrame(frame);else if(!landed)finish()};requestAnimationFrame(frame)}
 /* rolagem de outra pessoa vinda do histórico de dados da sala */
 function dieScan(r,first){const seen=R.dseen||(R.dseen=new Set());r.forEach(x=>{if(seen.has(x.id))return;seen.add(x.id);if(first||x.k!='t'||x.p==myPid())return;if(R.role!='m'&&(x.sec||(x.m&&!x.rv)))return;if(Date.now()-(+x.ts||0)>20000)return;
-dieRoll({v:+x.v,d:Array.isArray(x.d)?x.d:[+x.v],a:+x.a||0,t:+x.t,who:x.m?xs(x.n,30):xs(x.pn||x.n,30),sub:xs(x.l,60)})})}
+dieRoll({v:+x.v,d:Array.isArray(x.d)?x.d:[+x.v],a:+x.a||0,t:+x.t,who:xs(x.cn||x.n,30),sub:xs(x.l,60)})})}
 (function(){const b=document.getElementById('d3t');if(b)b.classList.toggle('off',!d3On())})();
