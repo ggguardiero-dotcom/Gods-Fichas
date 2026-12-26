@@ -33,9 +33,9 @@ ok(m.n==2&&m.hp===7&&m.hpM>0&&m.ca&&m.mn&&m.hs===true,'mestre recebe os números
 const jc=await p.evaluate(()=>{const pid=Object.keys(R.st)[0];return jCard(pid,R.st[pid]).includes('Vida')});ok(jc,'cartão do jogador no painel do mestre continua com Vida/Mana/Fé');
 
 // 4) o outro jogador não vê os números
-const v=await p.evaluate(async()=>{R=window.RB;R.mc=undefined;await tick();const ana=Object.values(R.st).find(x=>x.p=='Ana');const h=playersInner();return{semHp:ana&&!('hp' in ana),semBarras:!/class="bt"/.test(h.split('Ana Heroína')[1]||''),aviso:h.includes('ocultou'),meuCartao:/Vida/.test(meCard()),nomeAna:h.includes('Ana Heroína')}});
+const v=await p.evaluate(async()=>{R=window.RB;R.mc=undefined;await tick();const ana=Object.values(R.st).find(x=>x.p=='Ana');const h=playersInner();return{semHp:ana&&!('hp' in ana),semBarras:!/class="bt"/.test(h.split('Ana Heroína')[1]||''),aviso:!h.includes('ocultou'),meuCartao:/Vida/.test(meCard()),nomeAna:h.includes('Ana Heroína')}});
 ok(v.semHp,'o navegador do outro jogador nem recebe os números da Ana');
-ok(v.semBarras&&v.aviso&&v.nomeAna,'lista do grupo mostra nome/foto/presença, sem barras, com aviso');
+ok(v.semBarras&&v.aviso&&v.nomeAna,'lista do grupo mostra nome/foto/presença, sem barras e sem texto de aviso');
 ok(v.meuCartao,'o jogador continua vendo as próprias barras');
 
 // 5) mestre desliga: tudo volta a aparecer
