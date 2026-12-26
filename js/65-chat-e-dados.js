@@ -43,7 +43,7 @@ document.addEventListener('drop',async e=>{if(!hasF(e))return;e.preventDefault()
 let f=[...e.dataTransfer.files].find(x=>/^image\//.test(x.type));if(!f&&!e.dataTransfer.files.length){let u=(e.dataTransfer.getData('text/uri-list')||'').split('\n').find(x=>/^(https?:|data:image)/.test(x.trim()));if(!u){const m=/<img[^>]+src=["']([^"']+)/i.exec(e.dataTransfer.getData('text/html')||'');u=m&&m[1]}
 if(u){try{const b=await (await fetch(u.trim())).blob();if(/^image\//.test(b.type))f=new File([b],'imagem',{type:b.type})}catch(_){}if(!f){try{$('#res').innerHTML='⚠️ Não consegui pegar a imagem desse site. Salve o arquivo e arraste-o do seu computador.'}catch(_){}return}}}
 if(!f){try{$('#res').innerHTML='⚠️ Solte um arquivo de imagem.'}catch(_){}return}
-if(z.id=='board'){imgFile(f,800,.78,u=>{if(!u)return;const o=newWin('note'),bo=eid('board'),r=bo.getBoundingClientRect(),k=zm();o.img=u;o.x=Math.max(0,Math.min(BW-o.w,Math.round((bpos.x-r.left+bo.scrollLeft)/k-o.w/2)));o.y=Math.max(0,Math.min(BH-o.h,Math.round((bpos.y-r.top+bo.scrollTop)/k-30)));ui.focusW=o.id;save();render();try{$('#res').innerHTML='📝 Nota criada com a imagem.'}catch(_){}});return}
+if(z.id=='board'){wiAdd(f,bpos);try{$('#res').innerHTML='🖼️ Imagem adicionada ao quadro.'}catch(_){}return}
 if(z.classList.contains('chat')||z.dataset.dc){if(R)sendChatImg(f);return}
 if(z.dataset.dw){imgFile(f,800,.78,u=>{const o=bd().wins.find(x=>x.id==z.dataset.dw);if(o&&u){o.img=u;save();render()}});return}
 const p=z.dataset.dp,c=cc();imgFile(f,+z.dataset.m||300,.78,u=>{if(!u)return;try{sp(c,p,u)}catch(e){return}save();render()})});

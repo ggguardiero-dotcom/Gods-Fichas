@@ -175,3 +175,11 @@ body:has(#app.wide){padding-bottom:0;overflow:hidden}
 @keyframes dpin{from{opacity:0;transform:translateY(-14px) scale(.6)}to{opacity:1;transform:none}}
 @keyframes dvpop{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){#dieov .dp,#dieov .dv.pop{animation:none}}
+
+/* janela de imagem do quadro: moldura acompanha a imagem; nota opcional */
+.win.imgw{height:auto}.imgw .wb{padding:0;overflow:visible;flex:none}.imgb img{display:block;width:100%;height:auto;cursor:zoom-in;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+.imgb textarea{display:block;width:100%;box-sizing:border-box;min-height:70px;margin:0;border:0;border-top:1px solid var(--line);border-radius:0;resize:vertical}
+.imgw .wh{flex-wrap:wrap;row-gap:3px}.imgw .wh b{flex:1 1 60px;min-width:0}.wh label.wnt{display:inline-flex;align-items:center;gap:5px}.wnt input{margin:0;width:16px;height:16px;cursor:pointer}
+.imgw .rz{background:linear-gradient(135deg,transparent 55%,#fff 55%,#fff 63%,transparent 63%,transparent 76%,#fff 76%,#fff 84%,transparent 84%),#0006;border-top-left-radius:8px}
+label.big2{background:var(--acc);color:var(--bt);border-radius:8px;font-weight:600;line-height:1.3}
+.win.imgw{container-type:inline-size}@container (max-width:250px){.imgw .wh b,.wnt span{display:none}.imgw .wh{justify-content:flex-end}}

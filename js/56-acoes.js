@@ -63,6 +63,9 @@ case'pimg':{const f=el.files[0];if(!f)return;imgFile(f,+d.m||300,.78,u=>{if(!u)r
 case'pimgx':try{sp(c,d.p,'')}catch(e){}break;
 case'lb':ui.lb=d.p;break;
 case'wimg':{const f=el.files[0];if(!f)return;imgFile(f,800,.78,u=>{const o=bd().wins.find(x=>x.id==d.w);if(o&&u){o.img=u;save();render()}});return}
+case'wimgn':{const f=el.files&&el.files[0];ui.wa=false;if(f)wiAdd(f,null);break}
+case'wnt':{const o=bd().wins.find(x=>x.id==d.w);if(o)o.nt=!!el.checked;break}
+case'wisz':{const o=bd().wins.find(x=>x.id==d.w);if(o){o.w=Math.round(Math.max(140,Math.min(BW-(o.x||0),(+o.w||320)*(+d.d>0?1.25:.8))));o.h=wiH(o)}break}
 case'wimgx':{const o=bd().wins.find(x=>x.id==d.w);if(o)o.img='';break}
 case'ocopen':ui.ocm=true;ui.ocq='';break;
 case'ocx':ui.ocm=false;break;
