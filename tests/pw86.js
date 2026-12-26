@@ -12,7 +12,7 @@ for(let i=0;i<2;i++){await p.evaluate(()=>document.querySelector('[data-r="cfg"]
 ok('2 habilidades, 5 efeitos',await p.evaluate(()=>R2.cfg.nH==2&&R2.cfg.nE==5));
 await p.evaluate(()=>document.querySelector('[data-r="go"]').click());await W(300);
 ok('foi direto para as roletas',await p.evaluate(()=>R2.ph=='auto'&&!!document.getElementById('rcv')));
-await p.screenshot({path:'rnd_auto.png'});
+await p.screenshot({path:require('os').tmpdir()+'/rnd_auto.png'});
 await waitFim();ok('terminou sozinho no resultado',await p.evaluate(()=>R2.ph=='fim'));
 await p.evaluate(()=>document.querySelector('[data-r="fin"]').click());await W(250);
 let c=await p.evaluate(()=>{const c=cc();return{r:c.raca,cl:c.classe,d:c.deus,o:c.ocup,h:c.hab.map(h=>({n:h.n,k:Object.values(h.b).reduce((a,b)=>a+b,0),pc:pcOf(h)}))}});console.log(JSON.stringify(c));
