@@ -116,6 +116,40 @@ await p.evaluate(()=>{ui.phid=[];ui.pord=[];pjSave();render()});
 // migração do lado antigo
 const mig=await p.evaluate(()=>{setLS('gods-pord','');setLS('gods-phid','');setLS('gods-pps','r');const o=(getLS('gods-pord')||(getLS('gods-pps')==='r'?'c,d,p,me':'')).split(',');setLS('gods-pps','');return o.join()});
 ok(mig=='c,d,p,me','quem tinha escolhido "painel à direita" mantém essa ordem');
+// buff / debuff: duas caixas no rolador, valem no d50 e nas habilidades (junto com vantagem/desvantagem)
+await p.setViewportSize({width:1500,height:800});await W(300);
+await p.evaluate(()=>{ui.phid=[];ui.pord=[];ui.adv=0;pjSave();render()});await W(200);
+ok(await p.evaluate(()=>document.querySelectorAll('.ppr .ppmod input[type=number]').length)==2,'rolador tem as caixas Buff e Debuff');
+const setM=async(sel,v)=>{await p.fill(sel,String(v));await p.press(sel,'Tab');await W(250)};
+await setM('.ppmod input[data-b=mb]',5);await setM('.ppmod input[data-b=md]',2);
+const m1=await p.evaluate(()=>{const c=ppChar();return{mb:c.mb,md:c.md,mo:modOf(c),btn:document.querySelector('.ppgo').textContent,vb:document.querySelector('.ppmod input[data-b=mb]').value,vd:document.querySelector('.ppmod input[data-b=md]').value}});
+ok(m1.mb==5&&m1.md==2&&m1.mo==3,'buff 5 e debuff 2 dão modificador +3 ('+m1.mo+')');
+ok(m1.vb=='5'&&m1.vd=='2','as caixas mantêm o valor depois de atualizar');
+ok(/\+ buff 3/.test(m1.btn),'botão mostra o modificador no total ('+m1.btn.replace(/\s+/g,' ')+')');
+const m2=await p.evaluate(async()=>{const k=calc(ppChar());const nl=[];const o=window.logRoll;window.logRoll=function(x){nl.push(x);return o.apply(this,arguments)};
+ const bd=ppChar().bd;const bd0=JSON.stringify(bd);ppChar().bd={a:'',n:0};document.querySelector('[data-a=ppr]').click();await new Promise(r=>setTimeout(r,150));window.logRoll=o;ppChar().bd=JSON.parse(bd0);
+ const x=nl[0];return{b:x.b,esp:k.tot[ppS().a||(ppS().s?dfaS(ppS().s):A[0][0])]+(ppS().s?BON[k.lv(ppS().s)]:0),l:x.l,t:x.t,v:x.v}});
+ok(m2.b==m2.esp+3&&m2.t==m2.v+m2.b,'d50 soma o modificador (+3) ao atributo/perícia ('+m2.b+' = '+m2.esp+' + 3)');
+ok(/modificador \+3/.test(m2.l),'o rótulo da rolagem informa o modificador ('+m2.l+')');
+// debuff maior que o buff e digitado negativo
+await setM('.ppmod input[data-b=mb]',1);await setM('.ppmod input[data-b=md]',-4);
+ok(await p.evaluate(()=>modOf(ppChar()))==-3,'debuff vale sempre como penalidade (1 buff e debuff -4 = −3)');
+// habilidade com dado: modificador e vantagem
+await setM('.ppmod input[data-b=mb]',4);await setM('.ppmod input[data-b=md]',0);
+const h1=await p.evaluate(()=>{const c=ppChar();const i=c.hab.findIndex(h=>hkQ(h));c.hab[i].dm='1d1+2';c.hab[i].da='';c.hab[i].dp='';const nl=[];const o=window.logRoll;window.logRoll=function(x){nl.push(x);return o.apply(this,arguments)};
+ ui.adv=0;rollHab(c,i,true);const a=nl[0];const res=document.getElementById('res').textContent;window.logRoll=o;return{t:a.t,mv:a.mv,ad:a.a,res}});
+ok(h1.t==7&&h1.mv==4,'habilidade soma o modificador ao total (1d1+2 +4 = 7)');
+ok(/modificador/.test(h1.res),'resultado da habilidade mostra o modificador');
+const h2=await p.evaluate(()=>{const c=ppChar();const i=c.hab.findIndex(h=>hkQ(h));c.hab[i].dm='1d20';const nl=[];const o=window.logRoll;window.logRoll=function(x){nl.push(x);return o.apply(this,arguments)};
+ const ra=[],rd=[];for(let n=0;n<60;n++){ui.adv=1;rollHab(c,i,true);ra.push(nl[nl.length-1]);ui.adv=-1;rollHab(c,i,true);rd.push(nl[nl.length-1])}
+ window.logRoll=o;ui.adv=0;return{vant:ra.every(x=>x.a==1&&x.al>0&&x.t>=x.al),desv:rd.every(x=>x.a==-1&&x.al>0&&x.t<=x.al),var:new Set(ra.map(x=>x.t)).size>1,media:(ra.reduce((a,x)=>a+x.t,0)/60),mediaD:(rd.reduce((a,x)=>a+x.t,0)/60)}});
+ok(h2.vant,'vantagem na habilidade: vale a maior de duas rolagens');ok(h2.desv,'desvantagem na habilidade: vale a menor de duas rolagens');
+ok(h2.media>h2.mediaD+3,'vantagem rende mais que desvantagem na média ('+h2.media.toFixed(1)+' x '+h2.mediaD.toFixed(1)+')');
+// habilidade de teste (sem dado): d50 também soma o modificador
+const h3=await p.evaluate(async()=>{const c=ppChar();c.hab.push({t:'Arcana',n:'Aura',e:'Fogo',lim:30,b:{[Object.keys(COST.A)[0]]:4},d:'',ef:'',o:0,dk:'u',da:A[2][0],dp:''});const i=c.hab.length-1;const k=calc(c);const nl=[];const o=window.logRoll;window.logRoll=function(x){nl.push(x);return o.apply(this,arguments)};
+ c.bd={a:'',n:0};ui.adv=0;rollHab(c,i,true);await new Promise(r=>setTimeout(r,100));window.logRoll=o;return{b:nl[0].b,esp:k.tot[A[2][0]]+4,l:nl[0].l}});
+ok(h3.b==h3.esp,'habilidade de Buff/Efeito (teste d50) soma o modificador ('+h3.b+')');
+await p.evaluate(()=>{const c=ppChar();c.mb=0;c.md=0;c.hab.pop();ui.adv=0;save();render()});
 // celular: setas continuam e a ordem é respeitada
 await p.setViewportSize({width:390,height:800});await W(300);
 ok(await p.evaluate(()=>{const e=document.querySelector('.pn.me [data-a=pmv]');return !!e&&document.querySelector('.pgrid').firstElementChild.classList.contains('me')}),'celular: controles das janelas disponíveis, painel em primeiro');
