@@ -170,7 +170,7 @@ case'mpj':ui.wa=false;addWin('pj',d.p);break;
 case'wopen':if(S.chars.some(x=>x.id==d.cid)){S.cur=d.cid;ui.view='';ui.tab='geral';ui.hi=0}break;
 case'wq':{const t=S.chars.find(x=>x.id==d.cid);if(t)adjC(t,d.k,v);break}
 case'wm':{const t=S.chars.find(x=>x.id==d.cid),e=eid('wv-'+d.cid+'-'+d.k),n=Math.round(Math.abs(+(e&&e.value)||0));if(!t||!n)return;adjC(t,d.k,n*(+d.s));break}
-case'wu':usarW(d);break;case'ppsel':case'ppr':case'pu':case'ppadv':return ppAct(el,d);
+case'wu':usarW(d);break;case'ppsel':case'ppdd':case'ppr':case'pu':case'ppadv':return ppAct(el,d);
 case'wsk':{const t=S.chars.find(x=>x.id==d.cid),s=el.value;if(!t||!s)return;const kk=calc(t),at=A.find(([a])=>SK[a].split(',').includes(s))||A[0];roll(t.nome+' — '+s+' ('+at[1]+')',kk.tot[at[0]]+BON[kk.lv(s)],t);el.value='';return}
 case'hfile':{const f=el.files[0],s=$('#hst');if(!f)return;if(f.size>2e6){if(s)s.textContent='❌ Arquivo grande demais (máx. 2 MB).';return}const r=new FileReader();r.onload=()=>{const t=String(r.result||'').replace(/^﻿/,'').trim();if(!t){if(s)s.textContent='❌ O arquivo está vazio ou não é texto.';return}const had=!!(c.hist&&c.hist.trim());c.hist=had?c.hist.replace(/\s+$/,'')+'\n\n'+t:t;save();render();const m=$('#hst');if(m)m.textContent=had?'✅ Texto adicionado ao final da história.':'✅ História importada.'};r.onerror=()=>{if(s)s.textContent='❌ Não consegui ler o arquivo.'};r.readAsText(f);return}
 case'adjm':{const mx={hp:k.hpM,mn:k.mnM,fe:k.feM}[d.k],n=Math.round(Math.abs(+$('#v'+d.k).value||0));if(!n)return;hpApply(c,d.k,n*(+d.s),mx);break}

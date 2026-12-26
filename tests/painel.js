@@ -11,26 +11,34 @@ await p.evaluate(async()=>{ui.view='sala';ui.sr='m';ui.sf=ui.sf||{};ui.sf.nome='
  c.hab=[{t:'Arcana',n:'Caminho',e:'Fogo',lim:30,b:{[Object.keys(COST.A)[0]]:4},d:'',ef:'',o:0,dk:'d',dm:'2d6',da:A[3][0],dp:sk},{t:'Arcana',n:'Luz',e:'Fogo',lim:30,b:{[Object.keys(COST.A)[0]]:4},d:'',ef:'',o:0}];
  R=null;ui.sf={nome:'Ana',cod:code,char:c.id};ui.sr='p';await entrarSala();ui.drw=false;render()});await W(400);
 // 1) painel aparece com estatísticas, atributos, rolador e habilidades
-const a=await p.evaluate(()=>{const e=document.querySelector('.pn.me');const q=s=>e&&e.querySelectorAll(s).length;return{existe:!!e,txt:e&&e.textContent,barras:q('.ppb'),attrs:q('.ppa .chip'),sels:q('select[data-a=ppsel]'),habs:q('.phr'),usar:q('[data-a=pu]'),efeito:q('[data-a=wrh]'),cols:getComputedStyle(document.querySelector('.pgrid')).gridTemplateColumns.split(' ').length}});
+const a=await p.evaluate(()=>{const e=document.querySelector('.pn.me');const q=s=>e&&e.querySelectorAll(s).length;return{existe:!!e,txt:e&&e.textContent,barras:q('.ppb'),attrs:q('.ppa .chip'),sels:q('.ppdd'),habs:q('.phr'),usar:q('[data-a=pu]'),efeito:q('[data-a=wrh]'),cols:getComputedStyle(document.querySelector('.pgrid')).gridTemplateColumns.split(' ').length}});
 ok(a.existe&&/Mobios/.test(a.txt),'painel "Meu personagem" aparece com o nome do personagem');
 ok(a.barras==3&&a.attrs==6,'mostra Vida/Mana/Fé e os 6 atributos ('+a.barras+' barras, '+a.attrs+' atributos)');
 ok(a.sels==2,'rolador com seleção de atributo e de perícia');
 ok(a.habs==2&&a.usar==2&&a.efeito==1,'habilidades: Usar em todas, Efeito só na que tem dado ('+a.habs+'/'+a.usar+'/'+a.efeito+')');
 ok(a.cols==4,'desktop: 4 colunas (meu painel, chat, histórico, jogadores)');
 // 2) rolar atributo + perícia
-const r=await p.evaluate(async()=>{const c=ppChar(),k=calc(c),sk=window.SK0;const nl=[];const o=window.logRoll;window.logRoll=function(x){nl.push(x);return o.apply(this,arguments)};
- const sel=document.querySelector('select[data-a=ppsel][data-k=s]');sel.value=sk;sel.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(r=>setTimeout(r,100));
- const at=document.querySelector('select[data-a=ppsel][data-k=a]');const atSel=at.value;at.value='fe';at.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(r=>setTimeout(r,100));
- const keep=document.querySelector('select[data-a=ppsel][data-k=s]').value==sk&&document.querySelector('select[data-a=ppsel][data-k=a]').value=='fe';
+const r=await p.evaluate(async()=>{window.pk=async(k,v)=>{document.querySelector(`[data-a=ppdd][data-k=${k}]`).click();await new Promise(r=>setTimeout(r,60));const it=[...document.querySelectorAll('#ppmenu .pm-i')].find(x=>x.dataset.v===v);it.click();await new Promise(r=>setTimeout(r,100))};const c=ppChar(),k=calc(c),sk=window.SK0;const nl=[];const o=window.logRoll;window.logRoll=function(x){nl.push(x);return o.apply(this,arguments)};
+ await pk('s',sk);const atSel=ppS().a;await pk('a','fe');
+ const bt=[...document.querySelectorAll('.ppdd')].map(b=>b.textContent);const keep=ppS().s==sk&&ppS().a=='fe'&&bt[1].includes(sk)&&/Fé/.test(bt[0]);
  document.querySelector('[data-a=ppr]').click();await new Promise(r=>setTimeout(r,150));window.logRoll=o;
  return{keep,atSel,dfa:dfaS(sk),esperado:k.tot.fe+BON[k.lv(sk)],b:nl[0]&&nl[0].b,v:nl[0]&&nl[0].v,t:nl[0]&&nl[0].t,l:nl[0]&&nl[0].l,n:nl.length,res:document.getElementById('res').textContent}});
 ok(r.atSel==r.dfa,'ao escolher a perícia, o atributo padrão dela é selecionado ('+r.dfa+')');
 ok(r.keep,'as escolhas continuam selecionadas depois de atualizar a tela');
 ok(r.n==1&&r.b==r.esperado&&r.t==r.v+r.b,'rolagem = d50 + atributo escolhido + perícia ('+r.v+' + '+r.b+' = '+r.t+')');
 ok(/Fé/.test(r.l)&&/d50/.test(r.res),'resultado mostra o rótulo e o d50 ('+r.l+')');
+// lista suspensa do rolador: compacta, com grupos, fecha ao clicar fora / Esc
+const mn=await p.evaluate(async()=>{document.querySelector('[data-a=ppdd][data-k=s]').click();await new Promise(r=>setTimeout(r,80));const m=document.getElementById('ppmenu');if(!m)return null;const r=m.getBoundingClientRect(),b=document.querySelector('[data-a=ppdd][data-k=s]').getBoundingClientRect();
+ const out={hs:[...m.querySelectorAll('.pm-h')].map(x=>x.textContent),n:m.querySelectorAll('.pm-i').length,h:r.height,w:r.width,bw:b.width,font:parseFloat(getComputedStyle(m).fontSize),border:getComputedStyle(m).borderTopWidth,nat:document.querySelectorAll('select[data-a=ppsel]').length};
+ document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await new Promise(r=>setTimeout(r,50));out.fechouEsc=!document.getElementById('ppmenu');
+ document.querySelector('[data-a=ppdd][data-k=s]').click();await new Promise(r=>setTimeout(r,50));document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));await new Promise(r=>setTimeout(r,50));out.fechouFora=!document.getElementById('ppmenu');
+ document.querySelector('[data-a=ppdd][data-k=s]').click();await new Promise(r=>setTimeout(r,50));document.querySelector('[data-a=ppdd][data-k=s]').click();await new Promise(r=>setTimeout(r,50));out.alterna=!document.getElementById('ppmenu');return out});
+ok(mn&&mn.hs.join()=='Treinadas,Sem treino'&&mn.n>10,'lista de perícias com grupos "Treinadas" e "Sem treino" ('+(mn&&mn.n)+' itens)');
+ok(mn&&mn.h<=252&&mn.w<=Math.max(mn.bw,170)+60&&mn.font<=13.5&&mn.nat==0,'lista compacta (altura '+(mn&&Math.round(mn.h))+'px, largura '+(mn&&Math.round(mn.w))+'px, fonte '+(mn&&mn.font)+'px), sem lista nativa do navegador');
+ok(mn&&mn.fechouEsc&&mn.fechouFora&&mn.alterna,'fecha com Esc, ao clicar fora e ao clicar de novo no botão');
 // 3) atributo sem perícia
 const r2=await p.evaluate(async()=>{const k=calc(ppChar());const nl=[];const o=window.logRoll;window.logRoll=function(x){nl.push(x);return o.apply(this,arguments)};
- const sel=document.querySelector('select[data-a=ppsel][data-k=s]');sel.value='';sel.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(r=>setTimeout(r,100));
+ await pk('s','');
  document.querySelector('[data-a=ppr]').click();await new Promise(r=>setTimeout(r,150));window.logRoll=o;return{b:nl[0].b,esp:k.tot.fe}});
 ok(r2.b==r2.esp,'sem perícia: só o atributo entra na conta');
 // 4) clique no atributo rápido

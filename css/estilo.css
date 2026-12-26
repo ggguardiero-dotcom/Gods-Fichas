@@ -160,3 +160,9 @@ body:has(#app.wide){padding-bottom:0;overflow:hidden}
 #dieov .dwho{font-size:17px}#dieov .dsb{font-size:13px;opacity:.9;max-width:92vw}
 #dieov .dv{font-size:64px;line-height:1;color:#ffe9a8}#dieov .dv.ok{color:#ffd23f}#dieov .dv.bad{color:#ff6b6b}
 #d3t.off{opacity:.45}
+
+/* lista suspensa do rolador */
+.ppdd{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding:6px 9px;font-size:14px;font-weight:500;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px}.ppdd small{color:var(--mut);font-weight:600;margin-left:4px}.ppdd i{font-style:normal;opacity:.6;font-size:11px}.ppdd:hover{border-color:var(--acc)}
+#ppmenu{position:fixed;z-index:100004;overflow:auto;background:var(--card);border:2px solid var(--acc);border-radius:10px;box-shadow:0 10px 28px #0007;padding:4px;font-size:13px;scrollbar-width:thin;scrollbar-color:var(--acc) transparent}
+.pm-i{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:5px 9px;border-radius:7px;cursor:pointer;color:var(--ink)}.pm-i small{color:var(--mut);font-weight:600}.pm-i:hover,.pm-i.on{background:var(--acc);color:var(--bt)}.pm-i:hover small,.pm-i.on small{color:inherit}
+.pm-h{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);font-weight:700;padding:7px 9px 2px}
