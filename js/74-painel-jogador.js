@@ -1,5 +1,21 @@
 /* 74-painel-jogador — sala (jogador): painel "Meu personagem" com ficha resumida, rolagem e habilidades */
-ui.pps=(getLS('gods-pps')==='r'); /* lado do painel no computador: false = esquerda, true = direita */
+/* janelas da sala (jogador): ordem e quais estão abertas ficam guardadas neste aparelho */
+const PJ={me:'🧍 Meu personagem',c:'💬 Chat',d:'🎲 Histórico de dados',p:'👥 Painel dos Jogadores'},PJ_IDS=Object.keys(PJ);
+ui.pord=(getLS('gods-pord')||(getLS('gods-pps')==='r'?'c,d,p,me':'')).split(',').filter(x=>PJ[x]);ui.phid=(getLS('gods-phid')||'').split(',').filter(x=>PJ[x]);
+const pjOrd=()=>{const o=(ui.pord||[]).filter(x=>PJ[x]);PJ_IDS.forEach(x=>{if(!o.includes(x))o.push(x)});return o},pjVis=()=>pjOrd().filter(x=>!(ui.phid||[]).includes(x));
+const pjSave=()=>{setLS('gods-pord',pjOrd().join(','));setLS('gods-phid',(ui.phid||[]).join(','))};
+const pjHead=(id,vis)=>{const i=vis.indexOf(id);return`<div class="fl phd"><b style="flex:1;min-width:0">${PJ[id]}</b><span class="pctl"><button class="sm" data-a="pmv" data-p="${id}" data-d="-1" title="Mover esta janela para antes" ${i<=0?'disabled':''}>◀</button><button class="sm" data-a="pmv" data-p="${id}" data-d="1" title="Mover esta janela para depois" ${i>=vis.length-1?'disabled':''}>▶</button><button class="sm" data-a="phid" data-p="${id}" title="Fechar esta janela (reabra pelo botão lá em cima)">✕</button></span></div>`};
+function pjGrid(aj){const vis=pjVis();if(!vis.length)return'<div class="card" style="margin:0"><small class="mut">Nenhuma janela aberta. Use os botões “＋” lá em cima para abrir de novo.</small></div>';
+const bodies={me:()=>`<div class="pb" data-keep="pme">${painelEu()}</div>`,c:()=>`<div class="pb">${chatBox('flex:1;min-height:60px')}</div>`,d:()=>`<div class="pb">${diceBox('flex:1;min-height:60px')}</div>`,p:()=>`<div id="plist" class="pl-list">${playersInner()}</div>${aj}`};
+return`<div class="pgrid" style="grid-template-columns:${vis.map(x=>x=='me'?'minmax(0,1.2fr)':'minmax(0,1fr)').join(' ')}">${vis.map(id=>`<div class="card pn ${id}"${id=='c'?' data-dc="1"':''}>${pjHead(id,vis)}${bodies[id]()}</div>`).join('')}</div>`}
+/* botões para reabrir janelas fechadas e voltar ao padrão */
+function pjRestore(){const h=ui.phid||[],mud=h.length||pjOrd().join()!=PJ_IDS.join();if(!mud)return'';return h.map(id=>`<button class="sm pjr" data-a="pshow" data-p="${id}" ${id=='c'?'id="pchatr"':''} title="Abrir de novo">＋ ${PJ[id]}${id=='c'&&ui.unread?'<small> '+ui.unread+'</small>':''}</button>`).join('')+`<button class="sm pjr" data-a="pdef" title="Mostrar todas as janelas na ordem original">↺ Padrão</button>`}
+function pjAct(d){const id=d.p;
+if(d.a=='pmv'){const o=pjOrd(),vis=pjVis(),i=vis.indexOf(id),j=i+(+d.d>0?1:-1);if(i<0||j<0||j>=vis.length)return;const a=o.indexOf(vis[i]),b=o.indexOf(vis[j]);[o[a],o[b]]=[o[b],o[a]];ui.pord=o}
+else if(d.a=='phid'){if(!(ui.phid||[]).includes(id))ui.phid=[...(ui.phid||[]),id]}
+else if(d.a=='pshow'){ui.phid=(ui.phid||[]).filter(x=>x!=id);if(id=='c'){ui.unread=0;try{badgeUpd()}catch(e){}}}
+else if(d.a=='pdef'){ui.pord=[];ui.phid=[]}
+pjSave();render()}
 const ADV=[[0,'Normal'],[1,'⬆️ Vantagem'],[-1,'⬇️ Desvantagem']],advN=v=>v>0?'com vantagem (2 dados, vale o maior)':v<0?'com desvantagem (2 dados, vale o menor)':'';
 function ppAdvSync(){document.querySelectorAll('.ppadv [data-a=ppadv]').forEach(b=>b.classList.toggle('on',+b.dataset.v==(ui.adv|0)));const g=document.getElementById('ppgoadv');if(g)g.textContent=advN(ui.adv|0)}
 const ppS=()=>ui.pp||(ui.pp={a:'',s:''});

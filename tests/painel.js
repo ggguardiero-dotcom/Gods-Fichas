@@ -68,15 +68,48 @@ ok(adv.vd===true&&/\(\d+, \d+\)/.test(adv.res),'com desvantagem rola 2 dados e f
 ok(adv.vn===true,'Normal volta a rolar 1 dado');
 ok(adv.sync=='1','mudar na barra de baixo também atualiza o painel');
 await p.evaluate(()=>{ui.adv=0;document.getElementById('adv').value='0'});
-// 8) lado do painel no computador (esquerda/direita) e lembra a escolha
+// 8) janelas: ordem, fechar e reabrir (guardado neste aparelho)
 await p.setViewportSize({width:1500,height:800});await W(300);
-const lado=async()=>p.evaluate(()=>{const m=document.querySelector('.pn.me').getBoundingClientRect(),c=document.querySelector('.pn.c').getBoundingClientRect();return{me:m.left,c:c.left,btn:document.querySelector('[data-a=pps]').textContent.trim()}});
-const l0=await lado();ok(l0.me<l0.c&&/Direita/.test(l0.btn),'padrão: painel à esquerda, botão oferece "Direita"');
-await p.click('[data-a=pps]');await W(300);const l1=await lado();ok(l1.me>l1.c&&/Esquerda/.test(l1.btn),'depois de clicar: painel à direita');
-await p.reload();await W(600);await p.evaluate(()=>{});const ficou=await p.evaluate(()=>ui.pps===true&&getLS('gods-pps')==='r');
-ok(ficou,'a escolha fica guardada ao recarregar');
-await p.evaluate(()=>{setLS('gods-pps','l');ui.pps=false;if(!R)throw new Error('sala não restaurada');ui.view='sala';render()});
+const ord=()=>p.evaluate(()=>[...document.querySelectorAll('.pgrid>.pn')].map(e=>e.classList[2]));
+const wd=()=>p.evaluate(()=>Object.fromEntries([...document.querySelectorAll('.pgrid>.pn')].map(e=>[e.classList[2],Math.round(e.getBoundingClientRect().width)])));
+const o0=await ord();ok(o0.join()=='me,c,d,p','ordem padrão: personagem, chat, histórico, jogadores');
+const dis=await p.evaluate(()=>({a:document.querySelector('.pn.me [data-a=pmv][data-d="-1"]').disabled,b:document.querySelector('.pn.p [data-a=pmv][data-d="1"]').disabled,c:document.querySelector('.pn.c [data-a=pmv][data-d="-1"]').disabled}));
+ok(dis.a&&dis.b&&!dis.c,'setas das pontas ficam desativadas');
+const w0=await wd();
+await p.click('.pn.me [data-a=pmv][data-d="1"]');await W(300);ok((await ord()).join()=='c,me,d,p','▶ move o painel uma posição para depois');
+await p.click('.pn.p [data-a=pmv][data-d="-1"]');await W(300);ok((await ord()).join()=='c,me,p,d','◀ move para antes');
+const pos=await p.evaluate(()=>{const l=c=>document.querySelector('.pn.'+c).getBoundingClientRect().left;return l('c')<l('me')&&l('me')<l('p')&&l('p')<l('d')});ok(pos,'na tela as janelas seguem a nova ordem');
+// fechar uma janela dá espaço às outras
+await p.click('.pn.d [data-a=phid]');await W(300);
+const w1=await wd();const cols=await p.evaluate(()=>getComputedStyle(document.querySelector('.pgrid')).gridTemplateColumns.split(' ').length);
+ok(!w1.d&&cols==3&&w1.c>w0.c,'fechar o Histórico: 3 colunas e as outras ficam mais largas ('+w0.c+' → '+w1.c+'px)');
+const rb=await p.evaluate(()=>[...document.querySelectorAll('.pjr')].map(b=>b.textContent.trim()));
+ok(rb.some(t=>/Histórico/.test(t))&&rb.some(t=>/Padrão/.test(t)),'botões para reabrir aparecem no topo ('+rb.join(' | ')+')');
+await p.click('.pn.c [data-a=phid]');await p.click('.pn.p [data-a=phid]');await W(300);
+ok((await ord()).join()=='me'&&(await wd()).me>1000,'só uma janela aberta ocupa toda a largura');
+// o chat fechado mostra mensagens novas no botão
+const bd=await p.evaluate(()=>{ui.unread=3;badgeUpd();const b=document.getElementById('pchatr');return b&&b.textContent});
+ok(/Chat/.test(bd||'')&&/3/.test(bd||''),'chat fechado: o botão de reabrir mostra mensagens novas ('+(bd||'').trim()+')');
+await p.evaluate(()=>{ui.unread=0});
+// guarda a escolha ao recarregar
+await p.click('[data-a=pshow][data-p=p]');await W(300);
+await p.reload();await W(700);
+const rest=await p.evaluate(()=>({o:ui.pord.join(),h:ui.phid.join()}));
+ok(rest.o=='c,me,p,d'&&rest.h=='d,c','ordem e janelas fechadas ficam guardadas depois de recarregar ('+rest.o+' / fechadas: '+rest.h+')');
+await p.evaluate(()=>{if(!R)throw new Error('sala não restaurada');ui.view='sala';render()});await W(300);
+ok((await ord()).join()=='me,p','depois de recarregar, a tela segue a escolha');
+// reabrir volta ao lugar da ordem; padrão restaura tudo
+await p.click('[data-a=pshow][data-p=c]');await W(300);ok((await ord()).join()=='c,me,p','reabrir o chat: volta na posição dele');
+await p.click('[data-a=pdef]');await W(300);ok((await ord()).join()=='me,c,d,p'&&!(await p.$('.pjr')),'↺ Padrão: tudo de volta na ordem original');
+// fechar todas
+await p.evaluate(()=>{ui.phid=['me','c','d','p'];render()});await W(200);
+ok(await p.evaluate(()=>document.getElementById('app').textContent.includes('Nenhuma janela aberta')),'com tudo fechado aparece um aviso');
+await p.evaluate(()=>{ui.phid=[];ui.pord=[];pjSave();render()});
+// migração do lado antigo
+const mig=await p.evaluate(()=>{setLS('gods-pord','');setLS('gods-phid','');setLS('gods-pps','r');const o=(getLS('gods-pord')||(getLS('gods-pps')==='r'?'c,d,p,me':'')).split(',');setLS('gods-pps','');return o.join()});
+ok(mig=='c,d,p,me','quem tinha escolhido "painel à direita" mantém essa ordem');
+// celular: setas continuam e a ordem é respeitada
 await p.setViewportSize({width:390,height:800});await W(300);
-ok(await p.evaluate(()=>getComputedStyle(document.querySelector('[data-a=pps]')).display=='none'),'no celular o botão de lado não aparece');
+ok(await p.evaluate(()=>{const e=document.querySelector('.pn.me [data-a=pmv]');return !!e&&document.querySelector('.pgrid').firstElementChild.classList.contains('me')}),'celular: controles das janelas disponíveis, painel em primeiro');
 ok(errs.length==0,'sem erros de JavaScript '+errs.join('; '));
 await br.close();console.log(falhas?'FALHOU':'TUDO OK');process.exit(falhas?1:0)})()

@@ -83,7 +83,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .pwrap{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}@media(min-width:761px){.pwrap{padding-right:34px}}.pwrap .hdr{margin:0;flex:none}
 .pgrid{flex:1;min-height:0;display:grid;grid-template-columns:1.2fr repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:8px}
 .pn{display:flex;flex-direction:column;min-height:0;margin:0!important}.pn>.pb{flex:1;min-height:0;margin-top:6px;display:flex;flex-direction:column}.pn .chat{flex:1;min-height:0;display:flex;flex-direction:column}.pn .cl{flex:1;min-height:0}
-.pn.me{grid-column:1;grid-row:1}.pn.c{grid-column:2;grid-row:1}.pn.d{grid-column:3;grid-row:1}.pn.p{grid-column:4;grid-row:1}
 .pl-list{flex:1;min-height:0;overflow:auto;display:grid;gap:8px;align-content:start;margin-top:6px}.aj{flex:none;max-height:90px;overflow:auto;border-top:1px solid var(--line);margin-top:6px;padding-top:4px}
 @media(max-width:1100px){.pwrap{overflow:auto;display:block}.pwrap .hdr{margin-bottom:8px}.pgrid{display:flex;flex-direction:column}.pn.me .pb{overflow:visible}.pn.c{height:340px}.pn.d{height:280px}.pn.p{min-height:220px}.pl-list{overflow:visible}}
 .sec{position:relative}.sec>.card>b:first-child{padding-left:18px}.sec.lift{z-index:8;opacity:.93;box-shadow:0 8px 24px #0005;border-radius:12px;transition:none}.sec.lift .card{border-color:var(--acc)}
@@ -149,7 +148,7 @@ body:has(#app.wide){padding-bottom:0;overflow:hidden}
 .pph{display:flex;flex-direction:column;gap:6px}.phr{border:1px solid var(--line);border-radius:12px;padding:6px 8px}.phb{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 @media(max-width:1100px){.pn.me .pb{overflow:visible}}
 .hkt{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.hkt .tag{font-size:11px}.hkc{display:inline-flex;align-items:center;padding:4px 10px}.hkc.on{outline:2px solid var(--acc)}
-.pgrid.rt{grid-template-columns:repeat(3,minmax(0,1fr)) 1.2fr}.pgrid.rt .pn.c{grid-column:1}.pgrid.rt .pn.d{grid-column:2}.pgrid.rt .pn.p{grid-column:3}.pgrid.rt .pn.me{grid-column:4}@media(max-width:1100px){.pps{display:none}}
+.phd{align-items:center;gap:6px}.pctl{display:flex;gap:3px;flex:none}.pctl .sm{padding:2px 8px;font-size:12px;background:var(--line);color:var(--ink)}.pctl .sm:disabled{opacity:.3;cursor:default}.pjr{background:var(--line);color:var(--ink)}@media(max-width:1100px){.pctl .sm:not([data-a=phid]){transform:rotate(90deg)}}
 .ppadv{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.ppadv .sm{padding:5px 2px;background:var(--line);color:var(--ink)}.ppadv .sm.on{background:var(--acc);color:#fff;font-weight:700}.ppgo small+small{display:block}
 
 /* dado 3D */
