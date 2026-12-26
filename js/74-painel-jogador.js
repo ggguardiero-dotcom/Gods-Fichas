@@ -44,7 +44,6 @@ function painelEu(){const c=ppChar();if(!c)return'';const k=calc(c),cid=E(c.id),
 return`<div class="ppw"><div class="fl" style="gap:10px">${foto}<div style="flex:1;min-width:0"><b style="font-size:18px">${E(c.nome)}</b><br><small>${subt(c,k)}</small></div><div class="ppt"><span class="tag">CA ${k.ca}</span>${+c.pt?`<span class="tag" title="Vida temporária">🛡️ ${+c.pt}</span>`:''}</div></div>`
 +ppBar(cid,'hp','❤️ Vida',c.hp??k.hpM,k.hpM,'hp')+ppBar(cid,'mn','🔵 Mana',c.mn??k.mnM,k.mnM,'mn')+ppBar(cid,'fe','🙏 Fé',c.fe??k.feM,k.feM,'fe')
 +`<div class="fl" style="gap:6px;margin:6px 0"><b>✨ Graça</b>${[1,2,3,4,5].map(i=>`<span class="pip ${i<=(+c.gr||0)?'on':''}" style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px">${i}</span>`).join('')}</div>`
-+`<div class="ppa">${A.map(([a,n,i])=>`<button class="chip" data-a="rolla" data-cid="${cid}" data-l="${E(c.nome)} — ${n}" data-m="${k.tot[a]}" title="Rolar ${n}"><small>${i} ${n}</small><b>${k.tot[a]}</b></button>`).join('')}</div>`
 +ppRolador(c,k)+ppHabs(c,cid)+`</div>`}
 function ppAct(el,d){const c=ppChar(),p=ppS();
 if(d.a=='ppdd'){ppMenu(el,d.k);return}

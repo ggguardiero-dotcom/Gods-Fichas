@@ -13,7 +13,7 @@ await p.evaluate(async()=>{ui.view='sala';ui.sr='m';ui.sf=ui.sf||{};ui.sf.nome='
 // 1) painel aparece com estatísticas, atributos, rolador e habilidades
 const a=await p.evaluate(()=>{const e=document.querySelector('.pn.me');const q=s=>e&&e.querySelectorAll(s).length;return{existe:!!e,txt:e&&e.textContent,barras:q('.ppb'),attrs:q('.ppa .chip'),sels:q('.ppdd'),habs:q('.phr'),usar:q('[data-a=pu]'),efeito:q('[data-a=wrh]'),cols:getComputedStyle(document.querySelector('.pgrid')).gridTemplateColumns.split(' ').length}});
 ok(a.existe&&/Mobios/.test(a.txt),'painel "Meu personagem" aparece com o nome do personagem');
-ok(a.barras==3&&a.attrs==6,'mostra Vida/Mana/Fé e os 6 atributos ('+a.barras+' barras, '+a.attrs+' atributos)');
+ok(a.barras==3&&a.attrs==0,'mostra Vida/Mana/Fé, sem os botões de atributo ('+a.barras+' barras, '+a.attrs+' botões)');
 ok(a.sels==2,'rolador com seleção de atributo e de perícia');
 ok(a.habs==2&&a.usar==2&&a.efeito==1,'habilidades: Usar em todas, Efeito só na que tem dado ('+a.habs+'/'+a.usar+'/'+a.efeito+')');
 ok(a.cols==4,'desktop: 4 colunas (meu painel, chat, histórico, jogadores)');
@@ -42,8 +42,6 @@ const r2=await p.evaluate(async()=>{const k=calc(ppChar());const nl=[];const o=w
  document.querySelector('[data-a=ppr]').click();await new Promise(r=>setTimeout(r,150));window.logRoll=o;return{b:nl[0].b,esp:k.tot.fe}});
 ok(r2.b==r2.esp,'sem perícia: só o atributo entra na conta');
 // 4) clique no atributo rápido
-const r3=await p.evaluate(async()=>{const nl=[];const o=window.logRoll;window.logRoll=function(x){nl.push(x);return o.apply(this,arguments)};document.querySelector('.ppa .chip').click();await new Promise(r=>setTimeout(r,150));window.logRoll=o;return nl.length});
-ok(r3==1,'clicar num atributo rola direto');
 // 5) Usar: gasta mana e rola só com o nome; Efeito mostra tipo
 const r4=await p.evaluate(async()=>{const c=ppChar();c.mn=calc(c).mnM;render();const antes=c.mn;document.querySelector('[data-a=pu][data-i="0"]').click();await new Promise(r=>setTimeout(r,150));
  const h1=document.getElementById('res').innerHTML,dep=ppChar().mn;document.querySelector('[data-a=wrh][data-i="0"]').click();await new Promise(r=>setTimeout(r,150));const h2=document.getElementById('res').innerHTML;
