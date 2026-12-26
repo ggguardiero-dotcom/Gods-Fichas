@@ -48,6 +48,7 @@ case'addh':c.hab.push({t:d.t,n:'Nova '+d.t,e:'',lim:c.tipo=='pet'?Math.max(6,pet
 case'hp':ui.hanim='r';ui.hi=((ui.hi||0)-1+c.hab.length)%c.hab.length;break;
 case'hn':ui.hanim='l';ui.hi=((ui.hi||0)+1)%c.hab.length;break;
 case'hg':ui.hanim=(+d.i>(ui.hi||0))?'l':(+d.i<(ui.hi||0))?'r':'';ui.hi=+d.i;break;
+case'fxp':{const o=d.t=='hab'?c.hab[+d.i]:c.armas[+d.i];if(o&&o.snd)fxPlay(o.snd);return}
 case'tg':{const h=c.hab[d.i];h.o=h.o?0:1;break}
 case'hkt':{const h=c.hab[+d.i];if(h){const on=new Set(hkl(h.dk).map(x=>x[0]));on.has(d.k)?on.delete(d.k):on.add(d.k);h.dk=HK.map(x=>x[0]).filter(x=>on.has(x)).join('')}break}
 case'delh':ui.cf={t:'delh',i:d.i};break;
@@ -171,7 +172,7 @@ case'hfile':{const f=el.files[0],s=$('#hst');if(!f)return;if(f.size>2e6){if(s)s.
 case'adjm':{const mx={hp:k.hpM,mn:k.mnM,fe:k.feM}[d.k],n=Math.round(Math.abs(+$('#v'+d.k).value||0));if(!n)return;hpApply(c,d.k,n*(+d.s),mx);break}
 case'usar':{const h=c.hab[d.i],mile=h.t=='Milagre',key=mile?'fe':'mn',mx=mile?k.feM:k.mnM,cur=c[key]??mx,rfx=mile?0:rfPend(h),custo=(mile?1:Math.floor(pcOf(h)/4))+rfx,rn=mile?'Fé':'Mana';
 if(cur<custo){$('#res').innerHTML=`⚠️ <b>${E(h.n)}</b>: ${rn} insuficiente (você tem ${cur}, custa ${custo}).`;return}
-c[key]=cur-custo;const rfN=rfAsp(h),rfOn=!!rfN&&!mile;if(rfOn){h.rfp=1;if(!rfAuto(h)){h.rf='';h.rfp=0}}const um=`✨ <b>${E(h.n)}</b>${rfOn?' com Reforço ⚡ ('+E(rfN)+')':''} usada: −${custo} ${rn} (restam ${c[key]}/${mx})`;$('#res').innerHTML=um;
+c[key]=cur-custo;habFx(h);const rfN=rfAsp(h),rfOn=!!rfN&&!mile;if(rfOn){h.rfp=1;if(!rfAuto(h)){h.rf='';h.rfp=0}}const um=`✨ <b>${E(h.n)}</b>${rfOn?' com Reforço ⚡ ('+E(rfN)+')':''} usada: −${custo} ${rn} (restam ${c[key]}/${mx})`;$('#res').innerHTML=um;
 /* se a habilidade tem rolagem configurada (dado + atributo + perícia), lança junto com o uso */
 if(h.dk&&String(h.dm||'').trim()){rollHab(c,+d.i,true);$('#res').innerHTML=um+'<br>'+$('#res').innerHTML}break}
 case'snd':try{localStorage.setItem('gods-mute',rMuted()?'0':'1')}catch(e){}if(!rMuted()){uClick()}break;case'theme':thOpen();return

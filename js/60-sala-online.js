@@ -25,7 +25,7 @@ function soft(){if(rActive()||dg||pn||pz||sd){rdirty=true;return}render()}
 document.addEventListener('focusout',()=>{if(rdirty){setTimeout(()=>{if(!rActive()){rdirty=false;render()}},60)}});
 function netChip(ok){ui.rnet=ok;const e=eid('rnet');if(e)e.textContent=ok?'🟢 conectado':'🔴 sem conexão'}
 let somT=null;
-function startRoom(){stopRoom();if(!R)return;const my=++rtok;const loop=async()=>{if(my!==rtok||!R)return;try{await tick()}catch(e){}if(my!==rtok)return;rtm=setTimeout(loop,pollDelay())};rtm=setTimeout(loop,0);if(R.role=='p')somT=setInterval(()=>{pollSom();pollShow()},1000)}
+function startRoom(){stopRoom();if(!R)return;const my=++rtok;const loop=async()=>{if(my!==rtok||!R)return;try{await tick()}catch(e){}if(my!==rtok)return;rtm=setTimeout(loop,pollDelay())};rtm=setTimeout(loop,0);if(R.role=='p')somT=setInterval(()=>{pollSom();pollShow()},1000);else somT=setInterval(pollShow,2000)}
 function stopRoom(){rtok++;clearTimeout(rtm);rtm=null;clearInterval(somT);somT=null;try{sndStopAll()}catch(e){}try{const o=document.getElementById('shov');if(o)o.remove()}catch(e){}try{const o=document.getElementById('stopov');if(o)o.remove()}catch(e){}}
 function roomGone(msg){stopRoom();R=null;saveR();ui.serr=msg||'';ui.sr='';ui.view='sala';render()}
 async function tick(){if((rbusy&&Date.now()-rbusyT<40000)||!R)return;rbusy=true;rbusyT=Date.now();try{const base='salas/'+R.code;R.mn=(R.mn||0)+1;let m;if(R.mc===undefined||R.mn%3==1){m=await dbx('GET',base+'/meta');R.mc=m}else m=R.mc;

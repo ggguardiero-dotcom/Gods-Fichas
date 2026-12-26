@@ -73,10 +73,12 @@ let shBusy=false,shT=0;
 function showOv(u){try{const o=document.getElementById('shov');if(o)o.remove();clearTimeout(shT)}catch(e){}
 const d=document.createElement('div');d.id='shov';d.innerHTML='<img alt="">';d.firstChild.src=u;d.addEventListener('click',()=>{d.remove();clearTimeout(shT)});document.body.appendChild(d);
 shT=setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),550)},4500)}
-async function pollShow(){if(!R||R.role!='p'||shBusy)return;shBusy=true;try{const ev=await dbx('GET','salas/'+R.code+'/show');
+async function pollShow(){if(!R||shBusy)return;shBusy=true;try{const ev=await dbx('GET','salas/'+R.code+'/show');
 if(!ev||typeof ev!='object'||!ev.k){R.shk=R.shk||'';return}
 if(R.shk===undefined){R.shk=ev.k;return}
 if(ev.k===R.shk)return;R.shk=ev.k;
+if(ev.p&&ev.p===myPid())return;if(R.role=='m'&&!ev.p)return;
+if(ev.s&&SFXF[ev.s])fxPlay(ev.s);
 if(!/^[-\w]{3,60}$/.test(String(ev.i||'')))return;
 let u=ICACHE[ev.i];if(!u){const v=await dbx('GET','salas/'+R.code+'/imgs/'+ev.i);if(imgOk(v)){u=v;ICACHE[ev.i]=v}}
 if(u)showOv(u)}catch(e){}finally{shBusy=false}}
@@ -84,7 +86,7 @@ async function showToPlayers(src){if(!R||R.role!='m'||!/^data:image\//.test(src|
 warn('⏳ Enviando a imagem aos jogadores…');
 let u=src;if(src.length>700000&&!/^data:image\/gif/.test(src)){u=await new Promise(r=>{fetch(src).then(x=>x.blob()).then(b=>imgFile(new File([b],'i',{type:b.type}),1000,.8,r)).catch(()=>r(''))});if(!u)u=src}
 try{const r=await dbx('POST','salas/'+R.code+'/imgs',u);if(!r||!r.name)throw 0;ICACHE[r.name]=u;
-await dbx('PUT','salas/'+R.code+'/show',{i:r.name,k:Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:Date.now()});
+await dbx('PUT','salas/'+R.code+'/show',{i:r.name,k:Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:Date.now(),p:myPid(),m:1});
 await dbx('POST','salas/'+R.code+'/chat',{p:myPid(),n:xs(R.name,30),m:1,x:'',i:r.name,ts:Date.now()});await pollExtras();
 warn('📺 Imagem mostrada aos jogadores por 5 segundos e anexada ao chat.')}catch(e){warn('⚠️ Não consegui enviar a imagem aos jogadores.')}}
 (()=>{let src='';const cl=()=>{const m=document.getElementById('ctxm');if(m)m.remove()};
