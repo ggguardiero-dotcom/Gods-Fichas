@@ -41,7 +41,9 @@ const rcv=await p.evaluate(async code=>{window.TOC=[];const c2=nc('pers');c2.nom
  const ev=await dbx('GET','salas/'+code+'/show');R.shk='antigo';await pollShow();await new Promise(r=>setTimeout(r,300));
  const ov=document.getElementById('shov');return{tocou:TOC.slice(),ov:!!ov,img:ov&&ov.firstChild&&/^data:image/.test(ov.firstChild.src)}},sala);
 ok(rcv.tocou.includes('fogo')&&rcv.ov&&rcv.img,'outro jogador ouve o som e vê a imagem na tela');
-await W(2600);ok(await p.evaluate(()=>!document.getElementById('shov')),'a imagem some sozinha depois de ~1,5 s (+ desvanecer)');
+await W(1700);const fd=await p.evaluate(()=>{const o=document.getElementById('shov');return o?{out:o.classList.contains('out'),an:getComputedStyle(o).animationName,op:+getComputedStyle(o).opacity}:null});
+ok(fd&&fd.out&&fd.an=='shout'&&fd.op>0&&fd.op<1,'desvanecimento suave: ao sair a opacidade desce aos poucos ('+(fd&&fd.op.toFixed(2))+')');
+await W(1000);ok(await p.evaluate(()=>!document.getElementById('shov')),'a imagem some sozinha depois do desvanecer');
 // 6) o próprio autor não repete; mestre recebe de jogador
 const own=await p.evaluate(async code=>{document.getElementById('shov')&&document.getElementById('shov').remove();window.TOC=[];R=window.RA;R.shk='antigo';await pollShow();await new Promise(r=>setTimeout(r,200));return{ov:!!document.getElementById('shov'),tocou:TOC.length}},sala);
 ok(!own.ov&&own.tocou==0,'quem usou não recebe o próprio evento de volta');

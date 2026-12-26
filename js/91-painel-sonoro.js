@@ -72,7 +72,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t&&t.id=='ocq'){ui.ocq
 let shBusy=false,shT=0;
 function showOv(u,ms){try{const o=document.getElementById('shov');if(o)o.remove();clearTimeout(shT)}catch(e){}
 const d=document.createElement('div');d.id='shov';d.innerHTML='<img alt="">';d.firstChild.src=u;d.addEventListener('click',()=>{d.remove();clearTimeout(shT)});document.body.appendChild(d);
-shT=setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),550)},ms||4500)}
+shT=setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),750)},ms||4500)}
 async function pollShow(){if(!R||shBusy)return;shBusy=true;try{const ev=await dbx('GET','salas/'+R.code+'/show');
 if(!ev||typeof ev!='object'||!ev.k){R.shk=R.shk||'';return}
 if(R.shk===undefined){R.shk=ev.k;return}
