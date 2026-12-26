@@ -113,6 +113,7 @@ case'srole':ui.sr=d.r;ui.serr='';break;
 case'sdb':salvarDb();return;
 case'sdbreset':setLS('gods-db','');ui.sinfo='';ui.sr='';break;
 case'sfm':criarSala();return;
+case'shs':toggleHs();return;
 case'sfr':reentrarMestre();return;
 case'sfj':entrarSala();return;
 case'sout':sairSala(false);return;
