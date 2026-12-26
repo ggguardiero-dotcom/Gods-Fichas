@@ -8,7 +8,7 @@ function rollLine(r,vm){const t=+r.t||0,v=+r.v||0,hid=!!r.m&&!r.rv,show=!hid||vm
 const who=r.m?'🧙 <b>'+E(xs(r.n,30))+'</b>':'🎲 <b>'+E(xs(r.n,30))+'</b>'+(r.pn?' <small class="mut">('+E(xs(r.pn,30))+')</small>':'');
 let body;
 if(r.k=='h'){const dd=Array.isArray(r.dd)?r.dd.map(x=>+x||0):[],fl=+r.fl||0,ds=dd.length?'('+dd.join(', ')+')':'',ex=show?[fl?(fl>0?'+ ':'− ')+Math.abs(fl):'',r.an?'+ '+E(xs(r.an,20))+' '+(+r.av||0):'',r.sk?'+ '+E(xs(r.sk,30))+' '+(+r.sv||0):''].filter(Boolean).join(' '):(fl?(fl>0?'+ ':'− ')+Math.abs(fl):'');
-body=(show?`<b>${E(xs(r.l,70))}</b> ${E(hkn(r.y))} ${E(xs(r.f,30))}<br>`:E(hkn(r.y))+': ')+`🎲 ${ds} ${ex} = <b class="big">${t}</b>`}
+body=(show?`<b>${E(xs(r.l,70))}</b>${r.y?' '+E(hkn(r.y))+' '+E(xs(r.f,30)):''}<br>`:(r.y?E(hkn(r.y))+': ':''))+`🎲 ${ds} ${ex} = <b class="big">${t}</b>`}
 else if(r.k=='d'){const dd=Array.isArray(r.dd)?r.dd.map(x=>+x||0):[],fl=+r.fl||0,ds=(dd.length?'('+dd.join(', ')+')':'')+(fl?' '+(fl>0?'+ ':'− ')+Math.abs(fl):'');body=(show?`<b>${E(xs(r.l,60))}</b> ${E(xs(r.f,40))}<br>`:'Dano: ')+(ds?`🎲 ${E(ds)} = `:'→ ')+`<b class="big">${t}</b>`}
 else if(r.k=='f'){const ds=Array.isArray(r.d)&&r.d.length>1?`(${r.d.map(x=>+x||0).join(', ')}) `:'';body=`<b>d${+r.f||100}</b> ${ds}→ <b class="big">${v}</b>${+r.a>0?' <small class="mut">vantagem</small>':+r.a<0?' <small class="mut">desvantagem</small>':''}`}
 else{const ds=Array.isArray(r.d)&&r.d.length>1?`(${r.d.map(x=>+x||0).join(', ')}) `:'',cr=v==50?'⭐ Crítico':v==1?'💀 Falha Catastrófica':(t>=31?'✅':'⚠️'),b=+r.b||0;
