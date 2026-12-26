@@ -168,3 +168,11 @@ body:has(#app.wide){padding-bottom:0;overflow:hidden}
 .pm-h{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);font-weight:700;padding:7px 9px 2px}
 
 .ppmod label{display:flex;flex-direction:column;gap:2px}.ppmod input{width:100%;box-sizing:border-box;text-align:center;font-weight:600;padding:6px 9px;font-size:14px}
+
+#dieov .dlb{font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.75;min-height:13px;margin-top:2px}
+#dieov .dps{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:92vw}#dieov .dps.has{min-height:30px;margin:4px 0}
+#dieov .dp{background:#ffffff26;border:1px solid #ffffff40;border-radius:99px;padding:2px 11px;font-size:14px;animation:dpin .4s cubic-bezier(.2,1.4,.4,1)}#dieov .dp b{font-size:15px}#dieov .dp.up b{color:#8ff0a4}#dieov .dp.dn b{color:#ff9a9a}
+#dieov .dv.pop{animation:dvpop .38s ease-out}
+@keyframes dpin{from{opacity:0;transform:translateY(-14px) scale(.6)}to{opacity:1;transform:none}}
+@keyframes dvpop{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#dieov .dp,#dieov .dv.pop{animation:none}}

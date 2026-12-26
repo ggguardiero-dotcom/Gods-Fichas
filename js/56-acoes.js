@@ -9,7 +9,7 @@ case'dom':{const old=c.per[d.n]||0,nv=+el.value;c.per[d.n]=nv;if(nv>old&&(c.tipo
 case'sup':c.sup[+d.i]=el.value;break;
 case'sa':ui.sa[d.n]=el.value;return;
 case'rolla':roll(d.l,+d.m,d.cid?S.chars.find(x=>x.id==d.cid):c);return;
-case'rollsk':{const at=ui.sa[d.n]||d.g;roll(d.n+' ('+A.find(x=>x[0]==at)[1]+')',k.tot[at]+BON[k.lv(d.n)]);return}
+case'rollsk':{const at=ui.sa[d.n]||d.g;roll(d.n+' ('+A.find(x=>x[0]==at)[1]+')',k.tot[at]+BON[k.lv(d.n)],undefined,[[A.find(x=>x[0]==at)[1],k.tot[at]],[d.n,BON[k.lv(d.n)]]]);return}
 case'd50':roll('d50',0);return;
 case'd100':rollFree(100);return;
 case'd3t':{const on=!d3On();setLS('gods-d3d',on?'1':'0');const b=eid('d3t');if(b)b.classList.toggle('off',!on);$('#res').innerHTML=on?'🧊 Dado 3D ligado.':'🧊 Dado 3D desligado.';return}
@@ -171,7 +171,7 @@ case'wopen':if(S.chars.some(x=>x.id==d.cid)){S.cur=d.cid;ui.view='';ui.tab='gera
 case'wq':{const t=S.chars.find(x=>x.id==d.cid);if(t)adjC(t,d.k,v);break}
 case'wm':{const t=S.chars.find(x=>x.id==d.cid),e=eid('wv-'+d.cid+'-'+d.k),n=Math.round(Math.abs(+(e&&e.value)||0));if(!t||!n)return;adjC(t,d.k,n*(+d.s));break}
 case'wu':usarW(d);break;case'ppsel':case'ppdd':case'ppr':case'pu':case'ppadv':return ppAct(el,d);
-case'wsk':{const t=S.chars.find(x=>x.id==d.cid),s=el.value;if(!t||!s)return;const kk=calc(t),at=A.find(([a])=>SK[a].split(',').includes(s))||A[0];roll(t.nome+' — '+s+' ('+at[1]+')',kk.tot[at[0]]+BON[kk.lv(s)],t);el.value='';return}
+case'wsk':{const t=S.chars.find(x=>x.id==d.cid),s=el.value;if(!t||!s)return;const kk=calc(t),at=A.find(([a])=>SK[a].split(',').includes(s))||A[0];roll(t.nome+' — '+s+' ('+at[1]+')',kk.tot[at[0]]+BON[kk.lv(s)],t,[[at[1],kk.tot[at[0]]],[s,BON[kk.lv(s)]]]);el.value='';return}
 case'hfile':{const f=el.files[0],s=$('#hst');if(!f)return;if(f.size>2e6){if(s)s.textContent='❌ Arquivo grande demais (máx. 2 MB).';return}const r=new FileReader();r.onload=()=>{const t=String(r.result||'').replace(/^﻿/,'').trim();if(!t){if(s)s.textContent='❌ O arquivo está vazio ou não é texto.';return}const had=!!(c.hist&&c.hist.trim());c.hist=had?c.hist.replace(/\s+$/,'')+'\n\n'+t:t;save();render();const m=$('#hst');if(m)m.textContent=had?'✅ Texto adicionado ao final da história.':'✅ História importada.'};r.onerror=()=>{if(s)s.textContent='❌ Não consegui ler o arquivo.'};r.readAsText(f);return}
 case'adjm':{const mx={hp:k.hpM,mn:k.mnM,fe:k.feM}[d.k],n=Math.round(Math.abs(+$('#v'+d.k).value||0));if(!n)return;hpApply(c,d.k,n*(+d.s),mx);break}
 case'usar':{const h=c.hab[d.i],mile=h.t=='Milagre',key=mile?'fe':'mn',mx=mile?k.feM:k.mnM,cur=c[key]??mx,rfx=mile?0:rfPend(h),custo=(mile?1:Math.floor(pcOf(h)/4))+rfx,rn=mile?'Fé':'Mana';

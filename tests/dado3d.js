@@ -80,5 +80,34 @@ const hs=await p.evaluate(async()=>{const o=window.dieRoll;window.dieRoll=functi
  r.last=(/Rolagem (\d+)/.exec([...document.getElementById('dicelist').children].pop().textContent)||[])[1];r.bot2=e.scrollHeight-e.scrollTop-e.clientHeight;window.dieRoll=o;return r});
 ok(hs.tx.length>=14&&hs.tx.every((x,i)=>i==0||x>hs.tx[i-1]),'histórico em ordem: o mais antigo em cima, o mais novo embaixo ('+hs.tx.slice(0,3)+'…'+hs.tx.slice(-2)+')');
 ok(hs.over&&hs.bot<=2&&hs.bot2<=2&&hs.last=='15','a lista rola sozinha até a rolagem mais nova');
+// outro jogador vê a mesma soma
+const sr=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms)),q=s=>document.querySelector(s);
+ document.getElementById('dieov')&&document.getElementById('dieov').remove();DBUSY=false;DQ.length=0;FXD=0;
+ const o=window.dieRoll;const got=[];window.dieRoll=function(x){got.push(x);return o.apply(this,arguments)};
+ R=window.RB;R.rseen=undefined;R.dseen=undefined;R.sr=null;await pollExtras();
+ R=window.RA;const c=S.chars[0];S.cur=c.id;c.mb=0;roll('Maga — Teste (Intelecto)',3,c,[['Intelecto',3]]);await W(600);
+ R=window.RB;await pollExtras();await W(1700+600+850+500);
+ const ch=[...document.querySelectorAll('#dieov .dp')].map(x=>x.textContent.replace(/\s+/g,' ').trim());const fin=q('#dieov .dv')&&+q('#dieov .dv').textContent;
+ window.dieRoll=o;const last=got[got.length-1];return{n:got.length,pt:last&&last.pt,ch,fin,t:last&&last.t}});
+ok(sr.n>=1&&sr.pt&&sr.pt[0][0]=='Intelecto'&&sr.ch.length==1&&sr.fin==sr.t,'outro jogador vê o dado somar o atributo até o total ('+sr.ch+' → '+sr.fin+')');
+// soma animada: dado + atributo + perícia + buff até o total
+await p.reload();await W(500);
+const sm=await p.evaluate(async()=>{const c=nc('pers');c.nome='Maga';c.nivel=5;c.mb=1;c.md=0;S.chars=[c];S.cur=c.id;ui.view='';ui.adv=0;render();window.DQ&&(DQ.length=0);
+ const nl=[];const o=window.logRoll;window.logRoll=function(x){nl.push(x);return o.apply(this,arguments)};
+ const W=ms=>new Promise(r=>setTimeout(r,ms)),q=s=>document.querySelector(s);
+ const r=roll('Maga — Arcanismo (Intelecto)',5,c,[['Intelecto',2],['Arcanismo',3]]);const v=r.v;
+ const out={v,t:r.t,esp:v+6};
+ await W(1900);out.ini=q('#dieov .dv')&&+q('#dieov .dv').textContent;out.lb0=q('#dieov .dlb')&&q('#dieov .dlb').textContent;out.ch0=document.querySelectorAll('#dieov .dp').length;
+ await W(900);out.ch1=document.querySelectorAll('#dieov .dp').length;out.txt1=q('#dieov .dps')&&q('#dieov .dps').textContent;
+ await W(2000);out.ch3=document.querySelectorAll('#dieov .dp').length;out.fin=q('#dieov .dv')&&+q('#dieov .dv').textContent;out.lb1=q('#dieov .dlb')&&q('#dieov .dlb').textContent;out.chips=[...document.querySelectorAll('#dieov .dp')].map(x=>x.textContent.replace(/\s+/g,' ').trim());
+ out.pt=nl[0].pt;out.tl=nl[0].t;out.lab=nl[0].l;
+ await W(3200);out.gone=!document.getElementById('dieov');window.logRoll=o;return out});
+ok(sm.t==sm.esp&&sm.tl==sm.esp,'total = dado + atributo + perícia + buff ('+sm.v+' + 2 + 3 + 1 = '+sm.t+')');
+ok(sm.ini==sm.v&&sm.lb0=='dado'&&sm.ch0==0,'primeiro aparece só o valor do dado ('+sm.ini+', "'+sm.lb0+'")');
+ok(sm.ch1>=1&&/\+2/.test(sm.txt1||'')&&/Intelecto/.test(sm.txt1||''),'depois entra o valor do atributo ('+sm.txt1+')');
+ok(sm.ch3==3&&sm.chips[0].startsWith('+2')&&/Arcanismo/.test(sm.chips[1])&&/\+1 Buff/.test(sm.chips[2]),'entram atributo, perícia e buff em sequência ('+sm.chips.join(' | ')+')');
+ok(sm.fin==sm.esp&&sm.lb1=='total','o número termina no total ('+sm.fin+')');
+ok(Array.isArray(sm.pt)&&sm.pt.length==3&&sm.pt[2][0]=='Buff','a rolagem guarda as partes da soma para os outros jogadores');
+ok(sm.gone,'o dado some sozinho depois da soma');
 ok(errs.length==0,'sem erros de JavaScript '+errs.join('; '));
 await br.close();console.log(falhas?'FALHOU':'TUDO OK');process.exit(falhas?1:0)})()

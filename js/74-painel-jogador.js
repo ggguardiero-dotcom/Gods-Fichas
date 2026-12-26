@@ -50,6 +50,6 @@ function ppAct(el,d){const c=ppChar(),p=ppS();
 if(d.a=='ppdd'){ppMenu(el,d.k);return}
 if(d.a=='ppadv'){ui.adv=+d.v;const s=document.getElementById('adv');if(s)s.value=String(ui.adv);ppAdvSync();return}
 if(d.a=='ppsel'){p[d.k]=el.value;if(d.k=='s'&&el.value)p.a=dfaS(el.value);render();return}
-if(d.a=='ppr'){if(!c)return;const k=calc(c),a=A.find(x=>x[0]==(p.a||(p.s?dfaS(p.s):A[0][0])))||A[0];roll(p.s?`${c.nome} — ${p.s} (${a[1]})`:`${c.nome} — ${a[1]}`,k.tot[a[0]]+(p.s?BON[k.lv(p.s)]:0),c);save();return}
+if(d.a=='ppr'){if(!c)return;const k=calc(c),a=A.find(x=>x[0]==(p.a||(p.s?dfaS(p.s):A[0][0])))||A[0];roll(p.s?`${c.nome} — ${p.s} (${a[1]})`:`${c.nome} — ${a[1]}`,k.tot[a[0]]+(p.s?BON[k.lv(p.s)]:0),c,[[a[1],k.tot[a[0]]]].concat(p.s?[[p.s,BON[k.lv(p.s)]]]:[]));save();return}
 if(d.a=='pu'){const t=S.chars.find(x=>x.id==d.cid),h=t&&t.hab[+d.i];if(!h)return;const f=habInfo(h),key=f.mile?'fe':'mn',antes=t[key];usarW(d);
 if(t[key]!==antes&&hkRoll(h)){const um=$('#res').innerHTML;rollHab(t,+d.i,true);$('#res').innerHTML=um+'<br>'+$('#res').innerHTML}save();render()}}

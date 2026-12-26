@@ -2,7 +2,9 @@
    Desenho próprio em <canvas> (sem bibliotecas). Na sala, os outros também veem a rolagem (vem do histórico de dados). */
 const d3On=()=>getLS('gods-d3d')!=='0';
 const dieDelay=()=>Math.max(0,FXD-Date.now()); /* espera a imagem da habilidade terminar */
-const DIE_MS=1700,DIE_HOLD=2300;
+const DIE_MS=1700,DIE_HOLD=2300,DIE_PRE=600,DIE_STEP=850,DIE_END=1700;
+/* partes da soma (atributo, perícia, buff…) vindas de roll(): [[rótulo, valor], …] */
+const diePt=pt=>(Array.isArray(pt)?pt:[]).map(x=>Array.isArray(x)?[String(x[0]||'').slice(0,18),Math.round(+x[1])||0]:null).filter(x=>x&&x[1]).slice(0,5),dieSeq=pt=>{const n=diePt(pt).length;return n?DIE_PRE+n*DIE_STEP+DIE_END-DIE_HOLD:0};
 const D3=(()=>{
 const T=(1+Math.sqrt(5))/2,sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nz=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]};
 const V=[[-1,T,0],[1,T,0],[-1,-T,0],[1,-T,0],[0,-1,T],[0,1,T],[0,-1,-T],[0,1,-T],[T,0,-1],[T,0,1],[-T,0,-1],[-T,0,1]].map(nz);
@@ -39,16 +41,20 @@ function dieNext(){const o=DQ.shift();if(!o){DBUSY=false;return}
 const ds=(Array.isArray(o.d)&&o.d.length?o.d.slice(0,2):[o.v]).map(x=>Math.max(1,Math.min(50,+x||1))),n=ds.length,v=Math.max(1,Math.min(50,+o.v)),crit=v==50?1:v==1?-1:0,reduce=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
 let ov=document.getElementById('dieov');if(ov)ov.remove();ov=document.createElement('div');ov.id='dieov';
 const W=250,H=240,dpr=Math.min(2,window.devicePixelRatio||1);
-ov.innerHTML=`<canvas width="${W*n*dpr}" height="${H*dpr}" style="width:${Math.min(W*n,innerWidth-20)}px;height:${H*(Math.min(W*n,innerWidth-20)/(W*n))}px"></canvas><div class="dtx"><small class="dwho"></small><b class="dv${crit>0?' ok':crit<0?' bad':''}"></b><small class="dsb"></small></div>`;
+ov.innerHTML=`<canvas width="${W*n*dpr}" height="${H*dpr}" style="width:${Math.min(W*n,innerWidth-20)}px;height:${H*(Math.min(W*n,innerWidth-20)/(W*n))}px"></canvas><div class="dtx"><small class="dwho"></small><small class="dlb"></small><b class="dv${crit>0?' ok':crit<0?' bad':''}"></b><div class="dps${diePt(o.pt).length?' has':''}"></div><small class="dsb"></small></div>`;
 document.body.appendChild(ov);const cv=ov.querySelector('canvas'),ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
 const dies=ds.map(x=>D3.make(x)),t0=performance.now(),DUR=reduce?1:DIE_MS;let landed=false;
-const finish=()=>{landed=true;const who=ov.querySelector('.dwho'),dv=ov.querySelector('.dv'),sb=ov.querySelector('.dsb');who.textContent=(o.who||'Alguém')+' rolou';dv.textContent=v;
-sb.textContent=(o.sub?o.sub+' · ':'')+(n>1?`${(+o.a>0?'vantagem':'desvantagem')} (${ds.join(', ')}) · `:'')+(o.t!=null?'total '+o.t:'')+(crit>0?' · ⭐ Crítico!':crit<0?' · 💀 Falha catastrófica':'');ov.classList.add('res');
-setTimeout(()=>{ov.classList.add('out');setTimeout(()=>{if(ov.parentNode)ov.remove();dieNext()},650)},DIE_HOLD)};
+const pt=diePt(o.pt),total=Number.isFinite(+o.t)?+o.t:null;
+const finish=()=>{landed=true;const who=ov.querySelector('.dwho'),dv=ov.querySelector('.dv'),sb=ov.querySelector('.dsb'),ps=ov.querySelector('.dps'),lb=ov.querySelector('.dlb');who.textContent=(o.who||'Alguém')+' rolou';dv.textContent=v;lb.textContent=pt.length?'dado':'';
+sb.textContent=[o.sub||'',n>1?`${(+o.a>0?'vantagem':'desvantagem')} (${ds.join(', ')})`:'',!pt.length&&total!=null&&total!=v?'total '+total:'',crit>0?'⭐ Crítico!':crit<0?'💀 Falha catastrófica':''].filter(Boolean).join(' · ');ov.classList.add('res');
+const tick=(a,b,ms)=>{if(reduce||a==b||!ov.parentNode){dv.textContent=b;return}const t1=performance.now();const f=now=>{if(!ov.parentNode)return;const q=Math.min(1,(now-t1)/ms),e=1-Math.pow(1-q,3);dv.textContent=Math.round(a+(b-a)*e);if(q<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+let cur=v;pt.forEach((x,i)=>setTimeout(()=>{if(!ov.parentNode)return;const last=i==pt.length-1,to=last&&total!=null?total:cur+x[1],ch=document.createElement('span');ch.className='dp '+(x[1]>0?'up':'dn');ch.innerHTML=`<b>${x[1]>0?'+':'−'}${Math.abs(x[1])}</b> ${E(x[0])}`;ps.appendChild(ch);
+tick(cur,to,DIE_STEP-250);cur=to;dv.classList.remove('pop');void dv.offsetWidth;dv.classList.add('pop');if(last)lb.textContent='total'},reduce?0:DIE_PRE+i*DIE_STEP));
+setTimeout(()=>{ov.classList.add('out');setTimeout(()=>{if(ov.parentNode)ov.remove();dieNext()},650)},pt.length&&!reduce?DIE_HOLD+dieSeq(o.pt):DIE_HOLD)};
 const frame=now=>{if(!ov.parentNode)return;const p=Math.min(1,(now-t0)/DUR);ctx.clearRect(0,0,W*n,H);
 dies.forEach((d,i)=>{const chosen=n==1||d.val==v&&!dies.slice(0,i).some(x=>x.val==v),R=p>=1&&!chosen?60:78;D3.draw(ctx,d,W*(i+.5),H/2,R,p,p>=1&&!chosen?.4:1,p>=1&&chosen,crit)});
 if(p<1)requestAnimationFrame(frame);else if(!landed)finish()};requestAnimationFrame(frame)}
 /* rolagem de outra pessoa vinda do histórico de dados da sala */
 function dieScan(r,first){const seen=R.dseen||(R.dseen=new Set());r.forEach(x=>{if(seen.has(x.id))return;seen.add(x.id);if(first||x.k!='t'||x.p==myPid())return;if(R.role!='m'&&(x.sec||(x.m&&!x.rv)))return;if(Date.now()-(+x.ts||0)>20000)return;
-dieRoll({v:+x.v,d:Array.isArray(x.d)?x.d:[+x.v],a:+x.a||0,t:+x.t,who:xs(x.cn||x.n,30),sub:xs(x.l,60)})})}
+dieRoll({v:+x.v,d:Array.isArray(x.d)?x.d:[+x.v],a:+x.a||0,t:+x.t,who:xs(x.cn||x.n,30),sub:xs(x.l,60),pt:x.pt})})}
 (function(){const b=document.getElementById('d3t');if(b)b.classList.toggle('off',!d3On())})();

@@ -1,5 +1,6 @@
 /* 80-novidades — Log de mudanças (Novidades) */
 const CHLOG=[
+'Dado 3D: depois que o dado cai, o atributo, a perícia e o buff/debuff são somados ao valor, um por um, até o total',
 'Rolador do painel: caixas de Buff (+) e Debuff (−) somam ao d50 e às habilidades; vantagem e desvantagem agora também valem nas habilidades com dado',
 'Rolador do painel "Meu personagem": listas de atributo e perícia compactas e no estilo do site',
 'Sala (jogador): organize as janelas do seu jeito: mude a ordem com ◀ ▶ e feche as que não usa (✕) para dar espaço às outras',
@@ -8,6 +9,5 @@ const CHLOG=[
 'Habilidades: Buff, Debuff, Controle e Efeito não pedem dado de dano (só atributo e perícia, que rolam um d50); Dano, Cura e Barreira pedem o dado',
 'Painel "Meu personagem": opção de rolar com vantagem ou desvantagem',
 'Sala (computador): o painel "Meu personagem" pode ficar na esquerda ou na direita',
-'Habilidades e armas: dá para importar o seu próprio arquivo de som (até 400 KB) para tocar ao usar',
-'Sons de habilidades e armas (22 opções) e a imagem da habilidade aparece para a sala ao usar, sem ir para o chat',];
+'Habilidades e armas: dá para importar o seu próprio arquivo de som (até 400 KB) para tocar ao usar',];
 function clOpen(){const old=document.getElementById('clg');if(old)old.remove();const v=document.createElement('div');v.id='clg';v.className='mod';v.setAttribute('data-a','chx');v.innerHTML='<div class="card lvcm" data-a="noop"><div class="fl" style="justify-content:space-between;position:sticky;top:-12px;background:var(--card);padding:6px 0;margin-top:-6px;z-index:1"><b style="font-size:17px">🆕 Novidades</b><button data-a="chx" style="background:var(--line);color:var(--ink)" title="Fechar">✕</button></div><p class="mut" style="margin:4px 0 8px">Últimas 10 atualizações, da mais recente para a mais antiga:</p>'+'<ul style="margin:6px 0 0;padding-left:20px">'+CHLOG.map(x=>'<li style="margin:6px 0">'+E(x)+'</li>').join('')+'</ul>'+'</div>';document.body.appendChild(v)}
