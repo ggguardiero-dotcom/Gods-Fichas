@@ -45,7 +45,7 @@ if(u){try{const b=await (await fetch(u.trim())).blob();if(/^image\//.test(b.type
 if(!f){try{$('#res').innerHTML='⚠️ Solte um arquivo de imagem.'}catch(_){}return}
 if(z.id=='board'){wiAdd(f,bpos);try{$('#res').innerHTML='🖼️ Imagem adicionada ao quadro.'}catch(_){}return}
 if(z.classList.contains('chat')||z.dataset.dc){if(R)sendChatImg(f);return}
-if(z.dataset.dw){imgFile(f,800,.78,u=>{const o=bd().wins.find(x=>x.id==z.dataset.dw);if(o&&u){o.img=u;save();render()}});return}
+if(z.dataset.dw){const o=bd().wins.find(x=>x.id==z.dataset.dw);if(o)wiFile(o,f,()=>{save();render()});return}
 const p=z.dataset.dp,c=cc();imgFile(f,+z.dataset.m||300,.78,u=>{if(!u)return;try{sp(c,p,u)}catch(e){return}save();render()})});
 async function sendChat(){const t=xs(ui.cd,500).trim();if(!t||!R)return;const m=R.role=='m',i=eid('chatin');ui.cd='';if(i)i.value='';
 try{await dbx('POST','salas/'+R.code+'/chat',{p:myPid(),n:xs(R.name,30),m:m?1:0,x:t,ts:Date.now()});await pollExtras()}catch(e){ui.cd=t;if(i)i.value=t;try{$('#res').innerHTML='⚠️ Não consegui enviar a mensagem.'}catch(_){}}}

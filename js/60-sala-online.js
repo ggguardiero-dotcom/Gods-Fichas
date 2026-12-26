@@ -21,7 +21,7 @@ const rMark=()=>{ract=Date.now()};
 document.addEventListener('pointerdown',rMark,true);document.addEventListener('keydown',rMark,true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){rMark();if(R)tick()}});
 const rActive=()=>{const a=document.activeElement;return!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))};
-function soft(){if(rActive()||dg||pn||pz||sd){rdirty=true;return}render()}
+function soft(){if(rActive()||dg||wtg||pn||pz||sd){rdirty=true;return}render()}
 document.addEventListener('focusout',()=>{if(rdirty){setTimeout(()=>{if(!rActive()){rdirty=false;render()}},60)}});
 function netChip(ok){ui.rnet=ok;const e=eid('rnet');if(e)e.textContent=ok?'🟢 conectado':'🔴 sem conexão'}
 let somT=null;
