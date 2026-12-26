@@ -52,6 +52,22 @@ ok(r5.dep==r5.antes-1,'botões −1/+1 ajustam a Vida pelo painel');
 await p.setViewportSize({width:390,height:800});await W(300);
 const m=await p.evaluate(()=>{const e=document.querySelector('.pn.me'),g=document.querySelector('.pgrid');return{primeiro:g.firstElementChild===e,larg:e.getBoundingClientRect().width,sw:document.documentElement.scrollWidth,iw:innerWidth}});
 ok(m.primeiro&&m.larg<=390&&m.sw<=m.iw+1,'celular: painel em primeiro, sem rolagem lateral ('+Math.round(m.larg)+'px)');
+// 9) vantagem / desvantagem no rolador
+const adv=await p.evaluate(async()=>{const out={};const nl=[];const o=window.logRoll;window.logRoll=function(x){nl.push(x);return o.apply(this,arguments)};
+ const clk=async v=>{document.querySelector(`[data-a=ppadv][data-v="${v}"]`).click();await new Promise(r=>setTimeout(r,120))};
+ out.ini=ui.adv|0;
+ await clk(1);out.v1=ui.adv;out.bar=document.getElementById('adv').value;out.on=document.querySelector('.ppadv .on').dataset.v;out.lbl=document.getElementById('ppgoadv').textContent;
+ document.querySelector('[data-a=ppr]').click();await new Promise(r=>setTimeout(r,150));const a=nl[0];out.va=a&&a.d.length==2&&a.v==Math.max(...a.d)&&a.a==1;
+ await clk(-1);document.querySelector('[data-a=ppr]').click();await new Promise(r=>setTimeout(r,150));const b=nl[1];out.vd=b&&b.d.length==2&&b.v==Math.min(...b.d)&&b.a==-1;out.res=document.getElementById('res').textContent;
+ await clk(0);document.querySelector('[data-a=ppr]').click();await new Promise(r=>setTimeout(r,150));out.vn=nl[2]&&nl[2].d.length==1;
+ const s=document.getElementById('adv');s.value='1';s.dispatchEvent(new Event('change'));out.sync=document.querySelector('.ppadv .on').dataset.v;
+ window.logRoll=o;return out});
+ok(adv.ini===0&&adv.v1===1&&adv.bar=='1'&&adv.on=='1'&&/vantagem/.test(adv.lbl),'Vantagem: botão do painel marca, acompanha a barra de baixo e avisa no botão');
+ok(adv.va===true,'com vantagem rola 2 dados e fica com o maior');
+ok(adv.vd===true&&/\(\d+, \d+\)/.test(adv.res),'com desvantagem rola 2 dados e fica com o menor (resultado mostra os dois)');
+ok(adv.vn===true,'Normal volta a rolar 1 dado');
+ok(adv.sync=='1','mudar na barra de baixo também atualiza o painel');
+await p.evaluate(()=>{ui.adv=0;document.getElementById('adv').value='0'});
 // 8) lado do painel no computador (esquerda/direita) e lembra a escolha
 await p.setViewportSize({width:1500,height:800});await W(300);
 const lado=async()=>p.evaluate(()=>{const m=document.querySelector('.pn.me').getBoundingClientRect(),c=document.querySelector('.pn.c').getBoundingClientRect();return{me:m.left,c:c.left,btn:document.querySelector('[data-a=pps]').textContent.trim()}});

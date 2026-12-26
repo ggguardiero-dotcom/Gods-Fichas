@@ -20,4 +20,4 @@ addEventListener('resize',hidePop);document.addEventListener('scroll',()=>{if(ei
 document.addEventListener('focusout',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.rich){const p=eid(t.id+'-p');if(p&&HASF(t.value)){p.innerHTML=fmtR(t.value);t.style.display='none';p.style.display=''}}setTimeout(updPop,0)});
 document.addEventListener('keydown',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.rich&&(e.ctrlKey||e.metaKey)&&!e.altKey){const k=(e.key||'').toLowerCase();if(k=='b'||k=='i'){e.preventDefault();applyFmt(t,k)}}});
 document.addEventListener('toggle',e=>{if(e.target.dataset&&e.target.dataset.o)ui.open[e.target.dataset.o]=e.target.open},true);
-$('#adv').onchange=e=>ui.adv=+e.target.value;
+$('#adv').onchange=e=>{ui.adv=+e.target.value;try{ppAdvSync()}catch(_){}};
