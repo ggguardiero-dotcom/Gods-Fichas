@@ -52,5 +52,15 @@ ok(r5.dep==r5.antes-1,'botões −1/+1 ajustam a Vida pelo painel');
 await p.setViewportSize({width:390,height:800});await W(300);
 const m=await p.evaluate(()=>{const e=document.querySelector('.pn.me'),g=document.querySelector('.pgrid');return{primeiro:g.firstElementChild===e,larg:e.getBoundingClientRect().width,sw:document.documentElement.scrollWidth,iw:innerWidth}});
 ok(m.primeiro&&m.larg<=390&&m.sw<=m.iw+1,'celular: painel em primeiro, sem rolagem lateral ('+Math.round(m.larg)+'px)');
+// 8) lado do painel no computador (esquerda/direita) e lembra a escolha
+await p.setViewportSize({width:1500,height:800});await W(300);
+const lado=async()=>p.evaluate(()=>{const m=document.querySelector('.pn.me').getBoundingClientRect(),c=document.querySelector('.pn.c').getBoundingClientRect();return{me:m.left,c:c.left,btn:document.querySelector('[data-a=pps]').textContent.trim()}});
+const l0=await lado();ok(l0.me<l0.c&&/Direita/.test(l0.btn),'padrão: painel à esquerda, botão oferece "Direita"');
+await p.click('[data-a=pps]');await W(300);const l1=await lado();ok(l1.me>l1.c&&/Esquerda/.test(l1.btn),'depois de clicar: painel à direita');
+await p.reload();await W(600);await p.evaluate(()=>{});const ficou=await p.evaluate(()=>ui.pps===true&&getLS('gods-pps')==='r');
+ok(ficou,'a escolha fica guardada ao recarregar');
+await p.evaluate(()=>{setLS('gods-pps','l');ui.pps=false;if(!R)throw new Error('sala não restaurada');ui.view='sala';render()});
+await p.setViewportSize({width:390,height:800});await W(300);
+ok(await p.evaluate(()=>getComputedStyle(document.querySelector('[data-a=pps]')).display=='none'),'no celular o botão de lado não aparece');
 ok(errs.length==0,'sem erros de JavaScript '+errs.join('; '));
 await br.close();console.log(falhas?'FALHOU':'TUDO OK');process.exit(falhas?1:0)})()

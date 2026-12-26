@@ -149,3 +149,4 @@ body:has(#app.wide){padding-bottom:0;overflow:hidden}
 .pph{display:flex;flex-direction:column;gap:6px}.phr{border:1px solid var(--line);border-radius:12px;padding:6px 8px}.phb{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 @media(max-width:1100px){.pn.me .pb{overflow:visible}}
 .hkt{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.hkt .tag{font-size:11px}.hkc{display:inline-flex;align-items:center;padding:4px 10px}.hkc.on{outline:2px solid var(--acc)}
+.pgrid.rt{grid-template-columns:repeat(3,minmax(0,1fr)) 1.2fr}.pgrid.rt .pn.c{grid-column:1}.pgrid.rt .pn.d{grid-column:2}.pgrid.rt .pn.p{grid-column:3}.pgrid.rt .pn.me{grid-column:4}@media(max-width:1100px){.pps{display:none}}

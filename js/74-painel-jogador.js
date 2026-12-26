@@ -1,4 +1,5 @@
 /* 74-painel-jogador — sala (jogador): painel "Meu personagem" com ficha resumida, rolagem e habilidades */
+ui.pps=(getLS('gods-pps')==='r'); /* lado do painel no computador: false = esquerda, true = direita */
 const ppS=()=>ui.pp||(ui.pp={a:'',s:''});
 const ppChar=()=>R&&S.chars.find(x=>x.id==R.charId);
 const ppBar=(cid,key,lb,cur,mx,col)=>`<div class="ppb"><div class="bl"><b>${lb}</b><span class="ppq">${[-5,-1,1,5].map(v=>`<button class="sm" data-a="wq" data-cid="${cid}" data-k="${key}" data-v="${v}">${v>0?'+'+v:v}</button>`).join('')}</span><span>${cur}/${mx}</span></div><div class="bt"><i style="width:${mx?Math.max(0,Math.min(100,cur/mx*100)):0}%;background:var(--${col})"></i></div></div>`;
