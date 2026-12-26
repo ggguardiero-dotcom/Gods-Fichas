@@ -9,7 +9,7 @@ const rndBase=[
 {k:'ocup',t:'Ocupação',ic:'🛠️',opts:()=>OCAT.flatMap(([cat,l])=>l.map(n=>({v:n,i:cat.split(' ')[0],cat,d:(OCD[n.toLowerCase()]||{}).c||''})))},
 {k:'hN',t:'Habilidades',ic:'📚',cfg:1}];
 const rndTipos=()=>[{v:'Arcana',i:'🔮',d:'Poder mágico baseado em elemento.'},{v:'Tolki',i:'🛠️',d:'Técnica física do corpo e do equipamento.'},{v:'Milagre',i:'✨',d:'Poder concedido pelo seu Deus.'}];
-function rndList(){const r=R2.res,n=+r.nH||0,L=rndBase.slice();for(let i=0;i<n;i++){const sf=n>1?' '+(i+1):'';L.push({k:'hT'+i,i,t:'Tipo da habilidade'+sf,ic:'✨',opts:rndTipos});if(r['hT'+i]&&r['hT'+i]!='Tolki')L.push({k:'hE'+i,i,t:'Elemento'+(n>1?' da habilidade '+(i+1):''),ic:'🌍',opts:()=>Object.keys(ELEM).map(x=>({v:x,i:RELI[x],d:''}))});if(r['hT'+i])L.push({k:'hX'+i,i,t:'Efeitos'+(n>1?' da habilidade '+(i+1):' da habilidade'),ic:'📈',fx:1})}return L}
+function rndList(){const r=R2.res,n=+r.nH||0,L=rndBase.slice();for(let i=0;i<n;i++){const sf=n>1?' '+(i+1):'';L.push({k:'hT'+i,i,t:'Tipo da habilidade'+sf,ic:'✨',opts:rndTipos});if(r['hT'+i]=='Arcana')L.push({k:'hE'+i,i,t:'Elemento'+(n>1?' da habilidade '+(i+1):''),ic:'🌍',opts:()=>Object.keys(ELEM).map(x=>({v:x,i:RELI[x],d:''}))});if(r['hT'+i])L.push({k:'hX'+i,i,t:'Efeitos'+(n>1?' da habilidade '+(i+1):' da habilidade'),ic:'📈',fx:1})}return L}
 function rndPlan(tipo,K){const sh=tipo=='Tolki'?TOL:ARC,all=[];Object.entries(sh).forEach(([g,its])=>its.forEach(([n,co,d,md])=>all.push({n,co,md:!!md,g})));const LIM=30,half=LIM/2,mn=Math.min(...all.map(x=>x.co));K=Math.max(3,Math.min(12,+K||7));let best=null;
 for(let t=0;t<800;t++){const b={};let used=0;const seq=[];
 while(seq.length<K){const rem=LIM-used,left=K-seq.length-1;let c=all.filter(x=>x.co<=rem-mn*left&&!(x.md&&b[x.n])&&((b[x.n]||0)+1)*x.co<=half);if(!c.length)break;let x;const f=seq[0];if(f&&!f.md&&Math.random()<.35&&c.includes(f))x=f;else x=c[Math.random()*c.length|0];b[x.n]=(b[x.n]||0)+1;used+=x.co;seq.push(x)}
@@ -57,13 +57,13 @@ if(k=='ocup'){const o=s.opts(),pick=rndPick(o),cats=OCAT.map(c=>c[0]),ci=cats.in
 else v=await one(s.ic,s.t,k,s.opts());if(!alive())return;me.res[k]=v;C(s.ic+' '+E(v))}
 if(me.sel.hab){const n=+me.cfg.nH||0;me.res.nH=n;for(let i=0;i<n;i++){const sf=n>1?' '+(i+1):'';
 let t=await one('✨','Tipo da habilidade'+sf,'hT',rndTipos());if(!alive())return;me.res['hT'+i]=t;
-if(t!='Tolki'){const e=await one('🌍','Elemento'+sf,'hE',Object.keys(ELEM).map(x=>({v:x,i:RELI[x]})));if(!alive())return;me.res['hE'+i]=e}
+if(t=='Arcana'){const e=await one('🌍','Elemento'+sf,'hE',Object.keys(ELEM).map(x=>({v:x,i:RELI[x]})));if(!alive())return;me.res['hE'+i]=e}
 const pl=rndPlan(t,me.cfg.nE);me.plans[i]=pl;me.res['hX'+i]='roll';let q=0;
 for(const x of pl.seq){q++;T('📈 Efeitos'+sf+' — '+q+' de '+pl.seq.length);const oth=pl.all.map(y=>y.n).filter(y=>y!=x.n).sort(()=>Math.random()-.5).slice(0,11),labs=[x.n].concat(oth).sort(()=>Math.random()-.5);L('<small class="mut">Girando…</small>');await spinTo(labs,labs.indexOf(x.n),q==1?2600:1400);if(!alive())return;L('<b>'+E(x.n)+'</b> <small class="mut">'+x.co+' PC'+(q==1?' · 🎯 Foco principal':'')+'</small>');await pop('📈','Efeito '+q+' de '+pl.seq.length,x.n,{i:'✨',d:x.co+' PC'+(q==1?' · 🎯 Foco principal':'')},1100)}
 C('✨ '+E(t+(me.res['hE'+i]?' de '+me.res['hE'+i]:''))+' · '+pl.used+' PC')}}
 if(R2!==me)return;await rndWait(400);me.ph='fim';rndRender()}catch(e){}}
 function rndFinish(){const r=R2.res,c=nc();c.nome='Personagem Aleatório';c.raca=r.raca;c.classe=r.classe;c.deus=r.deus;c.ocup=r.ocup;const cnt={},seen={};
-for(let i=0;i<(R2.sel.hab?(+r.nH||0):0);i++){const t=r['hT'+i],e=t=='Tolki'?'':(r['hE'+i]||''),pl=r['hX'+i]=='roll'?R2.plans[i]:null,n=t=='Arcana'?'Arcana de '+e:t=='Milagre'?'Milagre de '+(r.deus||'Deus'):'Tolki';cnt[n]=(cnt[n]||0)+1;c.hab.push({t,n,e,lim:30,b:pl?Object.assign({},pl.b):{},d:'',ef:'',o:0,_k:n})}
+for(let i=0;i<(R2.sel.hab?(+r.nH||0):0);i++){const t=r['hT'+i],e=t!='Arcana'?'':(r['hE'+i]||''),pl=r['hX'+i]=='roll'?R2.plans[i]:null,n=t=='Arcana'?'Arcana de '+e:t=='Milagre'?'Milagre de '+(r.deus||'Deus'):'Tolki';cnt[n]=(cnt[n]||0)+1;c.hab.push({t,n,e,lim:30,b:pl?Object.assign({},pl.b):{},d:'',ef:'',o:0,_k:n})}
 c.hab.forEach(h=>{if(cnt[h._k]>1){seen[h._k]=(seen[h._k]||0)+1;h.n=h._k+' '+seen[h._k]}delete h._k});
 norm(c);S.chars.push(c);S.cur=c.id;ui.tab='geral';ui.hi=0;rndClose();save();render();try{$('#res').innerHTML='🎲 Ficha gerada! Preencha atributos, perícias, equipamentos e o restante.'}catch(e){}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#rnd [data-r]');if(!b||!R2)return;const a=b.dataset.r;

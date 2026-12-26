@@ -2,9 +2,9 @@
 /* ===== REFORÇO / FORTALECIMENTO ===== */
 const rfCost=(h,n)=>{const m=COST[h.t=='Tolki'?'T':'A'][n];return m?(m[1]<=4?1:m[1]<=6?2:3):0};
 const rfAsp=h=>String(h.rf||''),rfC=h=>rfAsp(h)?rfCost(h,rfAsp(h)):0,rfPend=h=>rfAsp(h)&&!h.rfp?rfC(h):0;
-const rfAuto=h=>{const n=rfAsp(h);return !!n&&((h.dk=='d'&&n=='Aumento de Dano')||(h.dk=='c'&&n=='Cura'))};
+const rfAuto=h=>{const n=rfAsp(h);return !!n&&((hkHas(h,'d')&&n=='Aumento de Dano')||(hkHas(h,'c')&&n=='Cura'))};
 const rfFaces=(str,def)=>{const m=String(str||'').match(/(\d*)d(\d+)/i);return m?Math.max(1,Math.min(+m[2],1000)):(def||6)};
-const rfDef=h=>ELEM[h.e]?+(h.dk=='c'?ELEM[h.e][1]:ELEM[h.e][0]).slice(1):6;
+const rfDef=h=>ELEM[h.e]?+((rfAsp(h)=='Cura'||(hkHas(h,'c')&&!hkHas(h,'d')))?ELEM[h.e][1]:ELEM[h.e][0]).slice(1):6;
 function rfToggle(c,i){const h=c&&c.hab[i];if(!h)return;const f=habInfo(h),k=calc(c),mx=k.mnM,R_=$('#res');
 if(h.rf){if(h.rfp){c.mn=Math.min(mx,(c.mn??mx)+rfC(h));R_.innerHTML=`⚡ Reforço de <b>${E(h.n)}</b> cancelado (+${rfC(h)} Mana devolvida).`}else R_.innerHTML=`⚡ Reforço de <b>${E(h.n)}</b> cancelado.`;h.rf='';h.rfp=0;return}
 if(f.mile||!f.fn){R_.innerHTML=`⚠️ <b>${E(h.n)}</b>: Reforço só vale para Arcana/Tolki que tenham algum efeito comprado.`;return}

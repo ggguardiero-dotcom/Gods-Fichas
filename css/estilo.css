@@ -148,3 +148,4 @@ body:has(#app.wide){padding-bottom:0;overflow:hidden}
 .ppgo{font-size:16px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:2px}.ppgo small{color:inherit;opacity:.85}
 .pph{display:flex;flex-direction:column;gap:6px}.phr{border:1px solid var(--line);border-radius:12px;padding:6px 8px}.phb{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 @media(max-width:1100px){.pn.me .pb{overflow:visible}}
+.hkt{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.hkt .tag{font-size:11px}.hkc{display:inline-flex;align-items:center;padding:4px 10px}.hkc.on{outline:2px solid var(--acc)}

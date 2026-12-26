@@ -49,6 +49,7 @@ case'hp':ui.hanim='r';ui.hi=((ui.hi||0)-1+c.hab.length)%c.hab.length;break;
 case'hn':ui.hanim='l';ui.hi=((ui.hi||0)+1)%c.hab.length;break;
 case'hg':ui.hanim=(+d.i>(ui.hi||0))?'l':(+d.i<(ui.hi||0))?'r':'';ui.hi=+d.i;break;
 case'tg':{const h=c.hab[d.i];h.o=h.o?0:1;break}
+case'hkt':{const h=c.hab[+d.i];if(h){const on=new Set(hkl(h.dk).map(x=>x[0]));on.has(d.k)?on.delete(d.k):on.add(d.k);h.dk=HK.map(x=>x[0]).filter(x=>on.has(x)).join('')}break}
 case'delh':ui.cf={t:'delh',i:d.i};break;
 case'buy':{const h=c.hab[d.i],it=COST[h.t=='Tolki'?'T':'A'][d.n];let q=(h.b[d.n]||0)+v;q=Math.max(0,it[3]?Math.min(1,q):q);if(q)h.b[d.n]=q;else delete h.b[d.n];break}
 case'fmt':{const t=eid(d.for);if(t)applyFmt(t,d.f);return}
