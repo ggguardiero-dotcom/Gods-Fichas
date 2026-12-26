@@ -30,11 +30,28 @@ ok(/Dano/.test(c.txt)&&/Barreira/.test(c.txt),'botão do dado mostra as duas car
 ok(/Dano/.test(c.res)&&/Barreira/.test(c.res)&&/2d6/.test(c.res),'resultado do Efeito cita Dano + Barreira');
 ok(!/Dano|Barreira|2d6/.test(c.res2.split('usada')[1]||''),'o Usar continua mostrando só o nome');
 ok(/Dano/.test(c.linha)&&/Barreira/.test(c.linha),'histórico de dados mostra as duas características');
-// 4) tipos novos rolam e habilidade antiga (um tipo só) continua igual
+// 4) habilidade antiga (um tipo só) continua igual; Debuff + Controle sozinhos não pedem dado
 const d=await p.evaluate(async()=>{const h=cc().hab[1];ui.hi=1;h.o=0;render();await new Promise(r=>setTimeout(r,100));const t=document.querySelector('[data-a=rollh][data-i="1"]').textContent;
- cc().hab[1].dk='w';render();await new Promise(r=>setTimeout(r,100));const t2=document.querySelector('[data-a=rollh][data-i="1"]').textContent;return{t,t2,n:hkn('wk'),def:hkn(''),bg:hkCor('u')}});
+ h.dk='wk';h.o=1;render();await new Promise(r=>setTimeout(r,100));const campos=!!document.querySelector('input[data-b="hab.1.dm"]'),nota=document.getElementById('app').textContent.includes('não precisam de dado');
+ h.o=0;render();await new Promise(r=>setTimeout(r,100));const btn=!!document.querySelector('[data-a=rollh][data-i="1"]'),tg=!!document.querySelector('button[data-a=tg][data-i="1"]');
+ return{t,n:hkn('wk'),campos,nota,btn,tg,def:hkn('')}});
 ok(/Dano/.test(d.t),'habilidade antiga com só "Dano" continua funcionando');
-ok(/Debuff/.test(d.t2)&&d.n.includes('Debuff')&&d.n.includes('Controle'),'Debuff e Controle funcionam ('+d.n+')');
+ok(d.n.includes('Debuff')&&d.n.includes('Controle'),'Debuff e Controle existem ('+d.n+')');
+ok(!d.campos&&d.nota&&!d.btn&&!d.tg,'Debuff + Controle sozinhos: sem campo de dado, sem botão de dado, com aviso de que não precisam');
+// Buff/Debuff/Controle/Efeito (qualquer combinação) nunca rolam, mesmo com dado guardado
+const nr=await p.evaluate(async()=>{const c=cc(),h=c.hab[1];h.dm='2d6';const out=[];const nl=[];const o=window.logRoll;window.logRoll=function(x){nl.push(x);return o.apply(this,arguments)};
+ for(const k of ['u','w','k','e','uw','uk','wke','uwke']){h.dk=k;c.mn=calc(c).mnM;ui.hi=1;h.o=0;render();document.querySelector('[data-a=usar][data-i="1"]').click();await new Promise(r=>setTimeout(r,80));out.push([k,nl.length,!!document.querySelector('[data-a=rollh][data-i="1"]'),hkQ(h)])}
+ window.logRoll=o;return out});
+ok(nr.every(x=>x[1]==0&&!x[2]&&x[3]===false),'Buff, Debuff, Controle e Efeito (sozinhos ou combinados) não rolam dado: '+nr.map(x=>x[0]).join(', '));
+// com Dano/Cura/Barreira junto: dado obrigatório
+const dd=await p.evaluate(async()=>{const c=cc(),h=c.hab[1];h.dk='uc';h.dm='';h.o=1;ui.hi=1;render();await new Promise(r=>setTimeout(r,100));
+ const aviso=document.getElementById('app').textContent.includes('precisam do dado'),campos=!!document.querySelector('input[data-b="hab.1.dm"]');
+ h.dm='1d8';render();await new Promise(r=>setTimeout(r,100));const semAviso=!document.getElementById('app').textContent.includes('precisam do dado');
+ h.o=0;render();await new Promise(r=>setTimeout(r,100));const btn=document.querySelector('[data-a=rollh][data-i="1"]');
+ const nl=[];const o=window.logRoll;window.logRoll=function(x){nl.push(x);return o.apply(this,arguments)};c.mn=calc(c).mnM;document.querySelector('[data-a=usar][data-i="1"]').click();await new Promise(r=>setTimeout(r,120));window.logRoll=o;
+ return{aviso,campos,semAviso,btn:btn&&btn.textContent,roll:nl.length}});
+ok(dd.campos&&dd.aviso&&dd.semAviso,'Buff + Cura: campo de dado aparece, com aviso enquanto estiver vazio');
+ok(/Cura/.test(dd.btn||'')&&dd.roll==1,'Buff + Cura com dado: botão do dado e o Usar rola');
 // 5) reforço automático com Dano entre várias
 const e=await p.evaluate(()=>{const h={dk:'bd',rf:'Aumento de Dano'};const h2={dk:'bu',rf:'Aumento de Dano'};return[rfAuto(h),rfAuto(h2)]});
 ok(e[0]===true&&e[1]===false,'Reforço de dano vale quando uma das características é Dano');

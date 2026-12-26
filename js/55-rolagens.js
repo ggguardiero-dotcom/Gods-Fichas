@@ -5,6 +5,8 @@ $('#res').innerHTML=`<b>${E(l)}</b>: d50 ${n>1?`(${d.join(', ')}) `:''}<b class=
 /* características da habilidade: h.dk guarda uma ou mais letras (ex.: 'd', 'bk'); dado/atributo/perícia valem para a habilidade toda */
 const HK=[['d','⚔️ Dano'],['c','💚 Cura'],['b','🛡️ Barreira'],['u','⬆️ Buff'],['w','⬇️ Debuff'],['k','⛓️ Controle'],['e','🌀 Efeito']],HKC={d:'bad',c:'hp',b:'mn',u:'fe',w:'bad',k:'mn',e:'acc'};
 const hkl=v=>HK.filter(x=>String(v||'').includes(x[0])),hkn=v=>hkl(v).map(x=>x[1]).join(' + ')||'Efeito',hkHas=(h,k)=>String(h&&h.dk||'').includes(k),hkCor=v=>'var(--'+(HKC[(hkl(v)[0]||['d'])[0]])+')';
+/* Dano, Cura e Barreira precisam de dado; Buff, Debuff, Controle e Efeito sozinhos (ou entre si) não */
+const hkDado=h=>/[dcb]/.test(String(h&&h.dk||'')),hkQ=h=>hkDado(h)&&!!String(h.dm||'').trim();
 const hkTags=h=>hkl(h.dk).length?`<div class="hkt">${hkl(h.dk).map(x=>`<span class="tag">${x[1]}</span>`).join('')}</div>`:'';
 function evalD(str){const dd=[];let r=String(str||'').replace(/\s/g,'').replace(/(\d*)d(\d+)/gi,(x,n,f)=>{n=Math.min(+n||1,100);f=Math.max(1,Math.min(+f,1000));let t=0;for(let i=0;i<n;i++){const q=1+Math.floor(Math.random()*f);dd.push(q);t+=q}return t});
 if(!r||!/^[+-]?\d+([+-]\d+)*$/.test(r))return null;const t=(r.match(/[+-]?\d+/g)||[]).reduce((a,x)=>a+(+x),0),sd=dd.reduce((a,x)=>a+x,0);return{t,dd,fl:t-sd}}
@@ -16,11 +18,11 @@ let ex='';if(rfAsp(h)&&rfAuto(h)){const dl=dice.length?dice[0].replace(/^[+-]?\d
 const tot=flat+av+sv,txt=dice.join('')+ex+(tot?(tot>0?'+':'−')+Math.abs(tot):'');
 const parts=[dice.join('')+ex,flat?(flat>0?'+':'−')+Math.abs(flat)+' fixo':'',at?'+'+av+' '+at[1]:'',sk?'+'+sv+' '+sk:''].filter(Boolean).join(' ');
 return{txt:txt||String(flat),parts}}
-function hRollBtn(h,i,a,cid,c){if(!h.dk||!String(h.dm||'').trim())return'';const at=A.find(x=>x[0]==h.da),dc=c?dmgCalc(h,c):null;return`<button class="${cid?'sm':''}" data-a="${a}" data-i="${i}" ${cid?`data-cid="${cid}"`:''} style="background:${hkCor(h.dk)};color:#fff" title="${dc?E('Lançar '+hkn(h.dk)+': '+dc.parts):'Lançar '+hkn(h.dk)}">🎲 ${hkn(h.dk)} ${dc?E(dc.txt):E(h.dm)+(at?' +'+at[1]:'')+(h.dp?' +'+E(h.dp):'')}</button>`}
+function hRollBtn(h,i,a,cid,c){if(!hkQ(h))return'';const at=A.find(x=>x[0]==h.da),dc=c?dmgCalc(h,c):null;return`<button class="${cid?'sm':''}" data-a="${a}" data-i="${i}" ${cid?`data-cid="${cid}"`:''} style="background:${hkCor(h.dk)};color:#fff" title="${dc?E('Lançar '+hkn(h.dk)+': '+dc.parts):'Lançar '+hkn(h.dk)}">🎲 ${hkn(h.dk)} ${dc?E(dc.txt):E(h.dm)+(at?' +'+at[1]:'')+(h.dp?' +'+E(h.dp):'')}</button>`}
 function rollFree(n){const a=ui.adv|0,q=a?2:1,d=[...Array(q)].map(()=>1+Math.floor(Math.random()*n)),v=a>0?Math.max(...d):a<0?Math.min(...d):d[0],who=R&&R.role=='m'?'🧙':'🎲';
 $('#res').innerHTML=`<b>d${n}</b>${q>1?' ('+d.join(', ')+')':''}: <b class="big">${v}</b>${a>0?' <small>(vantagem)</small>':a<0?' <small>(desvantagem)</small>':''}`;logRoll({k:'f',l:'d'+n,f:n,d:d,v:v,b:0,t:v,a:a})}
 /* quiet=true (botão Usar): mostra só o nome da habilidade; o tipo (Dano/Cura/Barreira) e a fórmula só aparecem ao usar o botão 🎲 do efeito */
-function rollHab(c,i,quiet){const h=c&&c.hab[i];if(!h||!h.dk)return;if(rfAsp(h)&&rfAuto(h)&&!h.rfp){$('#res').innerHTML=`⚠️ <b>${E(h.n)}</b>: Reforço selecionado — clique em ▶ Usar primeiro (a Mana do Reforço é paga ao usar) ou cancele o Reforço.`;return}
+function rollHab(c,i,quiet){const h=c&&c.hab[i];if(!h||!hkQ(h))return;if(rfAsp(h)&&rfAuto(h)&&!h.rfp){$('#res').innerHTML=`⚠️ <b>${E(h.n)}</b>: Reforço selecionado — clique em ▶ Usar primeiro (a Mana do Reforço é paga ao usar) ou cancele o Reforço.`;return}
 const rfOn=!!rfAsp(h)&&rfAuto(h)&&!!h.rfp,dm=rfOn?String(h.dm)+'+1d'+rfFaces(h.dm,rfDef(h)):h.dm;if(rfOn){h.rf='';h.rfp=0}const o=evalD(dm);if(!o){$('#res').innerHTML=`⚠️ <b>${E(h.n)}</b>: valor inválido "${E(h.dm)}". Use algo como 2d6+3.`;return}
 const k=calc(c),at=A.find(x=>x[0]==h.da),av=at?(+(k.tot||{})[h.da]||0):0,sk=(c.tipo||'pers')=='pers'&&h.dp&&skl(c).includes(h.dp)?h.dp:'',sv=sk?(BON[k.lv(sk)]||0):0,t=o.t+av+sv;
 const parts=[o.dd.length?'('+o.dd.join(', ')+')':'',o.fl?(o.fl>0?'+ ':'− ')+Math.abs(o.fl):'',at?'+ '+at[1]+' '+av:'',sk?'+ '+sk+' '+sv:''].filter(Boolean).join(' ');
