@@ -170,6 +170,8 @@ case'wpjmin':{const o=bd().pj;o.mn=!o.mn;break}
 case'worg':organizar();break;
 case'wz':{const z=zm();setZoom(+d.d?z*(+d.d>0?1.25:.8):1);return}
 case'mpj':ui.wa=false;addWin('pj',d.p);break;
+case'mpa':{const n=Math.max(1,Math.min(999,Math.round(Math.abs(+(ui.pq||{})[adjKey(d.p,d.k,d.e)])||1)));ajustar(d.p,d.k,n*(+d.s),d.e);return}
+case'mpg':{const s=((R&&R.st)||{})[d.p]||{},g=Math.max(0,Math.min(5,+s.gr||0)),v=+d.v;ajustar(d.p,'gr',v==g?-1:v-g);return}
 case'wopen':if(S.chars.some(x=>x.id==d.cid)){S.cur=d.cid;ui.view='';ui.tab='geral';ui.hi=0}break;
 case'wq':{const t=S.chars.find(x=>x.id==d.cid);if(t)adjC(t,d.k,v);break}
 case'wm':{const t=S.chars.find(x=>x.id==d.cid),e=eid('wv-'+d.cid+'-'+d.k),n=Math.round(Math.abs(+(e&&e.value)||0));if(!t||!n)return;adjC(t,d.k,n*(+d.s));break}

@@ -192,3 +192,5 @@ body:has(#app.wide){padding-bottom:0;overflow:hidden}
 @container (max-width:200px){.imgw .wh b,.wnt span{display:none}.imgw .wh{justify-content:flex-end}}
 @container (max-width:170px){.imgw .wh{padding:4px 4px;gap:2px}.imgw .wh button,.imgw .wh label.wl{padding:1px 5px}.imgw .wh button[data-a=wisz],.imgw .wh button[data-a=wirat],.imgw .wh label.wl:not(.wnt){display:none}}
 label.big2{background:var(--acc);color:var(--bt);border-radius:8px;font-weight:600;line-height:1.3}
+/* mestre: ajustar Vida, Mana, Fé, PV Temp e Graça dos jogadores */
+.adjr{flex-wrap:wrap;gap:6px 8px;align-items:center}.adjr .bar{margin:5px 0}.adj{display:inline-flex;align-items:center;gap:3px;flex:none}.adj .sm{padding:2px 10px;font-size:15px;line-height:1.3}.adj input{width:54px;padding:3px 4px;text-align:center}
