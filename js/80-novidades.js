@@ -1,6 +1,6 @@
 /* 80-novidades — Log de mudanças (Novidades) */
 const CHLOG=[
-'Habilidades: Buff, Debuff, Controle e Efeito não precisam de dado; Dano, Cura e Barreira pedem o dado',
+'Habilidades: Buff, Debuff, Controle e Efeito não pedem dado de dano (só atributo e perícia, que rolam um d50); Dano, Cura e Barreira pedem o dado',
 'Painel "Meu personagem": opção de rolar com vantagem ou desvantagem',
 'Sala (computador): o painel "Meu personagem" pode ficar na esquerda ou na direita',
 'Habilidades e armas: dá para importar o seu próprio arquivo de som (até 400 KB) para tocar ao usar',

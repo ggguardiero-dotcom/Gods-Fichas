@@ -177,6 +177,6 @@ case'usar':{const h=c.hab[d.i],mile=h.t=='Milagre',key=mile?'fe':'mn',mx=mile?k.
 if(cur<custo){$('#res').innerHTML=`⚠️ <b>${E(h.n)}</b>: ${rn} insuficiente (você tem ${cur}, custa ${custo}).`;return}
 c[key]=cur-custo;habFx(h);const rfN=rfAsp(h),rfOn=!!rfN&&!mile;if(rfOn){h.rfp=1;if(!rfAuto(h)){h.rf='';h.rfp=0}}const um=`✨ <b>${E(h.n)}</b>${rfOn?' com Reforço ⚡ ('+E(rfN)+')':''} usada: −${custo} ${rn} (restam ${c[key]}/${mx})`;$('#res').innerHTML=um;
 /* se a habilidade tem rolagem configurada (dado + atributo + perícia), lança junto com o uso */
-if(hkQ(h)){rollHab(c,+d.i,true);$('#res').innerHTML=um+'<br>'+$('#res').innerHTML}break}
+if(hkRoll(h)){rollHab(c,+d.i,true);$('#res').innerHTML=um+'<br>'+$('#res').innerHTML}break}
 case'snd':try{localStorage.setItem('gods-mute',rMuted()?'0':'1')}catch(e){}if(!rMuted()){uClick()}break;case'theme':thOpen();return
 }save();render()}

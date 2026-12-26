@@ -32,17 +32,33 @@ ok(!/Dano|Barreira|2d6/.test(c.res2.split('usada')[1]||''),'o Usar continua most
 ok(/Dano/.test(c.linha)&&/Barreira/.test(c.linha),'histórico de dados mostra as duas características');
 // 4) habilidade antiga (um tipo só) continua igual; Debuff + Controle sozinhos não pedem dado
 const d=await p.evaluate(async()=>{const h=cc().hab[1];ui.hi=1;h.o=0;render();await new Promise(r=>setTimeout(r,100));const t=document.querySelector('[data-a=rollh][data-i="1"]').textContent;
- h.dk='wk';h.o=1;render();await new Promise(r=>setTimeout(r,100));const campos=!!document.querySelector('input[data-b="hab.1.dm"]'),nota=document.getElementById('app').textContent.includes('não precisam de dado');
+ h.dk='wk';h.o=1;render();await new Promise(r=>setTimeout(r,100));const campos=!!document.querySelector('input[data-b="hab.1.dm"]'),at=!!document.querySelector('select[data-b="hab.1.da"]'),nota=document.getElementById('app').textContent.includes('Sem dado de dano');
  h.o=0;render();await new Promise(r=>setTimeout(r,100));const btn=!!document.querySelector('[data-a=rollh][data-i="1"]'),tg=!!document.querySelector('button[data-a=tg][data-i="1"]');
- return{t,n:hkn('wk'),campos,nota,btn,tg,def:hkn('')}});
+ return{t,n:hkn('wk'),campos,nota,btn,tg,def:hkn(''),at}});
 ok(/Dano/.test(d.t),'habilidade antiga com só "Dano" continua funcionando');
 ok(d.n.includes('Debuff')&&d.n.includes('Controle'),'Debuff e Controle existem ('+d.n+')');
-ok(!d.campos&&d.nota&&!d.btn&&!d.tg,'Debuff + Controle sozinhos: sem campo de dado, sem botão de dado, com aviso de que não precisam');
+ok(!d.campos&&d.at&&d.nota&&!d.btn&&!d.tg,'Debuff + Controle sozinhos: some só a caixa do dado; Atributo e Perícia continuam');
 // Buff/Debuff/Controle/Efeito (qualquer combinação) nunca rolam, mesmo com dado guardado
 const nr=await p.evaluate(async()=>{const c=cc(),h=c.hab[1];h.dm='2d6';const out=[];const nl=[];const o=window.logRoll;window.logRoll=function(x){nl.push(x);return o.apply(this,arguments)};
  for(const k of ['u','w','k','e','uw','uk','wke','uwke']){h.dk=k;c.mn=calc(c).mnM;ui.hi=1;h.o=0;render();document.querySelector('[data-a=usar][data-i="1"]').click();await new Promise(r=>setTimeout(r,80));out.push([k,nl.length,!!document.querySelector('[data-a=rollh][data-i="1"]'),hkQ(h)])}
  window.logRoll=o;return out});
 ok(nr.every(x=>x[1]==0&&!x[2]&&x[3]===false),'Buff, Debuff, Controle e Efeito (sozinhos ou combinados) não rolam dado: '+nr.map(x=>x[0]).join(', '));
+// Buff/Debuff/Controle/Efeito com atributo e/ou perícia: Usar rola um d50 + atributo + perícia
+const te=await p.evaluate(async()=>{const c=cc(),h=c.hab[1],k=calc(c),sk=skl(c).find(x=>k.lv(x)>0)||skl(c)[0],out={};const nl=[];const o=window.logRoll;window.logRoll=function(x){nl.push(x);return o.apply(this,arguments)};
+ const usar=async()=>{nl.length=0;c.mn=calc(c).mnM;h.o=0;ui.hi=1;render();document.querySelector('[data-a=usar][data-i="1"]').click();await new Promise(r=>setTimeout(r,120));return nl.slice()};
+ h.dk='uk';h.dm='2d6';h.da='';h.dp='';let r=await usar();out.nada=r.length;
+ h.da=A[3][0];r=await usar();out.attr=r.length&&r[0].k=='t'&&r[0].b==k.tot[A[3][0]]&&r[0].d.length==1;out.txt=document.getElementById('res').textContent;
+ out.lbl=document.querySelector('[data-a=usar][data-i="1"]').textContent;out.btn=(document.querySelector('[data-a=rollh][data-i="1"]')||{}).textContent;
+ h.dp=sk;r=await usar();out.skill=r.length&&r[0].b==k.tot[A[3][0]]+BON[k.lv(sk)];
+ h.da='';r=await usar();out.soSk=r.length&&r[0].b==k.tot[dfaS(sk)]+BON[k.lv(sk)];
+ h.dk='ud';h.da=A[3][0];h.dp='';h.dm='1d6';r=await usar();out.dano=r.length&&r[0].k=='h';
+ window.logRoll=o;return out});
+ok(te.nada==0,'Buff/Controle sem atributo nem perícia escolhidos: não rola');
+ok(te.attr&&/d50/.test(te.txt),'com atributo escolhido: Usar rola d50 + atributo');
+ok(/🎲/.test(te.lbl)&&/Teste d50/.test(te.btn||''),'botão Usar e botão "Teste d50" aparecem quando há atributo/perícia');
+ok(te.skill,'atributo + perícia: soma os dois ao d50');
+ok(te.soSk,'só perícia: usa o atributo padrão da perícia');
+ok(te.dano,'se tiver Dano junto, continua rolando o dado da habilidade');
 // com Dano/Cura/Barreira junto: dado obrigatório
 const dd=await p.evaluate(async()=>{const c=cc(),h=c.hab[1];h.dk='uc';h.dm='';h.o=1;ui.hi=1;render();await new Promise(r=>setTimeout(r,100));
  const aviso=document.getElementById('app').textContent.includes('precisam do dado'),campos=!!document.querySelector('input[data-b="hab.1.dm"]');
