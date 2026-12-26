@@ -1,0 +1,56 @@
+// Testa o painel "Meu personagem" do jogador na sala: estatísticas, rolagem com atributo+perícia e habilidades.
+const {chromium}=require('playwright');const path=require('path');const url=require('url');
+const URL=url.pathToFileURL(path.resolve(__dirname,'../index.html')).href;
+const W=ms=>new Promise(r=>setTimeout(r,ms));let falhas=0;
+const ok=(c,m)=>{console.log((c?'✅ ':'❌ ')+m);if(!c)falhas++};
+(async()=>{const br=await chromium.launch();const errs=[];
+const p=await br.newPage({viewport:{width:1500,height:800}});p.on('pageerror',e=>errs.push(e.message));
+await p.goto(URL+'#teste=painel');await W(500);
+await p.evaluate(async()=>{ui.view='sala';ui.sr='m';ui.sf=ui.sf||{};ui.sf.nome='Mestre';await criarSala();stopRoom();const code=R.code;
+ const c=persList()[0];c.nome='Mobios';c.nivel=5;c.mn=calc(c).mnM;c.hp=5;const sk=skl(c).find(s=>calc(c).lv(s)>0)||skl(c)[0];window.SK0=sk;
+ c.hab=[{t:'Arcana',n:'Caminho',e:'Fogo',lim:30,b:{[Object.keys(COST.A)[0]]:4},d:'',ef:'',o:0,dk:'d',dm:'2d6',da:A[3][0],dp:sk},{t:'Arcana',n:'Luz',e:'Fogo',lim:30,b:{[Object.keys(COST.A)[0]]:4},d:'',ef:'',o:0}];
+ R=null;ui.sf={nome:'Ana',cod:code,char:c.id};ui.sr='p';await entrarSala();ui.drw=false;render()});await W(400);
+// 1) painel aparece com estatísticas, atributos, rolador e habilidades
+const a=await p.evaluate(()=>{const e=document.querySelector('.pn.me');const q=s=>e&&e.querySelectorAll(s).length;return{existe:!!e,txt:e&&e.textContent,barras:q('.ppb'),attrs:q('.ppa .chip'),sels:q('select[data-a=ppsel]'),habs:q('.phr'),usar:q('[data-a=pu]'),efeito:q('[data-a=wrh]'),cols:getComputedStyle(document.querySelector('.pgrid')).gridTemplateColumns.split(' ').length}});
+ok(a.existe&&/Mobios/.test(a.txt),'painel "Meu personagem" aparece com o nome do personagem');
+ok(a.barras==3&&a.attrs==6,'mostra Vida/Mana/Fé e os 6 atributos ('+a.barras+' barras, '+a.attrs+' atributos)');
+ok(a.sels==2,'rolador com seleção de atributo e de perícia');
+ok(a.habs==2&&a.usar==2&&a.efeito==1,'habilidades: Usar em todas, Efeito só na que tem dado ('+a.habs+'/'+a.usar+'/'+a.efeito+')');
+ok(a.cols==4,'desktop: 4 colunas (meu painel, chat, histórico, jogadores)');
+// 2) rolar atributo + perícia
+const r=await p.evaluate(async()=>{const c=ppChar(),k=calc(c),sk=window.SK0;const nl=[];const o=window.logRoll;window.logRoll=function(x){nl.push(x);return o.apply(this,arguments)};
+ const sel=document.querySelector('select[data-a=ppsel][data-k=s]');sel.value=sk;sel.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(r=>setTimeout(r,100));
+ const at=document.querySelector('select[data-a=ppsel][data-k=a]');const atSel=at.value;at.value='fe';at.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(r=>setTimeout(r,100));
+ const keep=document.querySelector('select[data-a=ppsel][data-k=s]').value==sk&&document.querySelector('select[data-a=ppsel][data-k=a]').value=='fe';
+ document.querySelector('[data-a=ppr]').click();await new Promise(r=>setTimeout(r,150));window.logRoll=o;
+ return{keep,atSel,dfa:dfaS(sk),esperado:k.tot.fe+BON[k.lv(sk)],b:nl[0]&&nl[0].b,v:nl[0]&&nl[0].v,t:nl[0]&&nl[0].t,l:nl[0]&&nl[0].l,n:nl.length,res:document.getElementById('res').textContent}});
+ok(r.atSel==r.dfa,'ao escolher a perícia, o atributo padrão dela é selecionado ('+r.dfa+')');
+ok(r.keep,'as escolhas continuam selecionadas depois de atualizar a tela');
+ok(r.n==1&&r.b==r.esperado&&r.t==r.v+r.b,'rolagem = d50 + atributo escolhido + perícia ('+r.v+' + '+r.b+' = '+r.t+')');
+ok(/Fé/.test(r.l)&&/d50/.test(r.res),'resultado mostra o rótulo e o d50 ('+r.l+')');
+// 3) atributo sem perícia
+const r2=await p.evaluate(async()=>{const k=calc(ppChar());const nl=[];const o=window.logRoll;window.logRoll=function(x){nl.push(x);return o.apply(this,arguments)};
+ const sel=document.querySelector('select[data-a=ppsel][data-k=s]');sel.value='';sel.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(r=>setTimeout(r,100));
+ document.querySelector('[data-a=ppr]').click();await new Promise(r=>setTimeout(r,150));window.logRoll=o;return{b:nl[0].b,esp:k.tot.fe}});
+ok(r2.b==r2.esp,'sem perícia: só o atributo entra na conta');
+// 4) clique no atributo rápido
+const r3=await p.evaluate(async()=>{const nl=[];const o=window.logRoll;window.logRoll=function(x){nl.push(x);return o.apply(this,arguments)};document.querySelector('.ppa .chip').click();await new Promise(r=>setTimeout(r,150));window.logRoll=o;return nl.length});
+ok(r3==1,'clicar num atributo rola direto');
+// 5) Usar: gasta mana e rola só com o nome; Efeito mostra tipo
+const r4=await p.evaluate(async()=>{const c=ppChar();c.mn=calc(c).mnM;render();const antes=c.mn;document.querySelector('[data-a=pu][data-i="0"]').click();await new Promise(r=>setTimeout(r,150));
+ const h1=document.getElementById('res').innerHTML,dep=ppChar().mn;document.querySelector('[data-a=wrh][data-i="0"]').click();await new Promise(r=>setTimeout(r,150));const h2=document.getElementById('res').innerHTML;
+ document.querySelector('[data-a=pu][data-i="1"]').click();await new Promise(r=>setTimeout(r,150));const h3=document.getElementById('res').innerHTML;
+ return{antes,dep,h1,h2,h3}});
+ok(r4.dep<r4.antes&&/usa/.test(r4.h1)&&/class="big"/.test(r4.h1),'Usar gasta Mana e já rola o dado');
+ok(!/Dano|2d6/.test(r4.h1.split('<br>').slice(1).join('<br>')),'rolagem do Usar mostra só o nome');
+ok(/Dano/.test(r4.h2)&&/2d6/.test(r4.h2),'Efeito mostra Dano e a fórmula');
+ok(!/class="big"/.test(r4.h3),'habilidade sem dado: Usar só gasta o custo');
+// 6) ajuste de vida pelo painel
+const r5=await p.evaluate(async()=>{const antes=ppChar().hp;document.querySelector('.pn.me [data-a=wq][data-k=hp][data-v="-1"]').click();await new Promise(r=>setTimeout(r,150));return{antes,dep:ppChar().hp}});
+ok(r5.dep==r5.antes-1,'botões −1/+1 ajustam a Vida pelo painel');
+// 7) celular: painel vem primeiro e tudo cabe na largura
+await p.setViewportSize({width:390,height:800});await W(300);
+const m=await p.evaluate(()=>{const e=document.querySelector('.pn.me'),g=document.querySelector('.pgrid');return{primeiro:g.firstElementChild===e,larg:e.getBoundingClientRect().width,sw:document.documentElement.scrollWidth,iw:innerWidth}});
+ok(m.primeiro&&m.larg<=390&&m.sw<=m.iw+1,'celular: painel em primeiro, sem rolagem lateral ('+Math.round(m.larg)+'px)');
+ok(errs.length==0,'sem erros de JavaScript '+errs.join('; '));
+await br.close();console.log(falhas?'FALHOU':'TUDO OK');process.exit(falhas?1:0)})()
