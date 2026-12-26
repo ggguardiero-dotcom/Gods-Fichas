@@ -7,6 +7,7 @@ const SFX=[
 const SFXID=SFX.flatMap(g=>g[1].map(x=>x[0]));
 const sfxOpts=(sel,meu)=>`<option value="">— sem som —</option>`+(meu?`<option value="meu" ${sel=='meu'?'selected':''}>📁 ${E(meu)}</option>`:'')+SFX.map(([g,l])=>`<optgroup label="${g}">${l.map(([v,n])=>`<option value="${v}" ${sel==v?'selected':''}>${n}</option>`).join('')}</optgroup>`).join('');
 const FX_MAX=4e5;
+let FXD=0; /* instante em que a imagem da habilidade acaba: o dado 3D espera até lá */
 const sfxSel=(t,i,o)=>{const path=(t=='hab'?'hab.':'armas.')+i+'.snd',meu=/^data:audio\//.test(o.sndf||'');
 return`<div class="fl" style="gap:6px;margin-top:6px;flex-wrap:wrap"><small>🔊 Som ao usar</small><select data-b="${path}" style="flex:1;min-width:130px">${sfxOpts(o.snd,meu?o.sndn:'')}</select><button type="button" class="sm" data-a="fxp" data-t="${t}" data-i="${i}" title="Ouvir o som">▶</button><label class="btnl" style="padding:3px 9px;cursor:pointer" title="Importar um arquivo de som seu (MP3, WAV, OGG… até 400 KB)">📁 Importar<input type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus" hidden data-a="fxfile" data-t="${t}" data-i="${i}"></label>${meu?`<button type="button" class="sm" data-a="fxdel" data-t="${t}" data-i="${i}" title="Remover o som importado" style="background:var(--bad);color:#fff">🗑️</button>`:''}</div>`};
 let FXC=null;
@@ -68,5 +69,5 @@ const url=await new Promise(r=>{const x=new FileReader();x.onload=()=>r(String(x
 const ext=((/\.([a-z0-9]+)$/i.exec(f.name)||[])[1]||'').toLowerCase(),mime=/^audio\//.test(f.type)?f.type:(SNDX[ext]||'audio/mpeg');
 o.sndf=url.replace(/^data:[^;,]*/,'data:'+mime);o.sndn=xs(f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim(),40)||'Som';o.snd='meu';save();render();say('🔊 Som <b>'+E(o.sndn)+'</b> importado.')}
 /* habilidade usada: toca o som e mostra a imagem para a sala */
-function habFx(h){if(!h)return;const f=fxOf(h),src=imgOk(h.img)?h.img:'';fxGo(f);if(src&&R&&R.role=='p')showOv(src,HAB_IMG_MS);if(f||src)fxBroadcast(f,src)}
+function habFx(h){if(!h)return;const f=fxOf(h),src=imgOk(h.img)?h.img:'';fxGo(f);if(src&&R&&R.role=='p'){showOv(src,HAB_IMG_MS);FXD=Date.now()+HAB_IMG_MS+750}if(f||src)fxBroadcast(f,src)}
 function armaFx(w){const f=fxOf(w);if(!f)return;fxGo(f);fxBroadcast(f,'')}

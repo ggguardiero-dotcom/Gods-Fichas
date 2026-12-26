@@ -51,7 +51,7 @@ try{document.querySelectorAll('[data-keep]').forEach(e=>{const k=keep[e.dataset.
 const bo=eid('board');if(bo){if(!keep.board&&ui.bs){bo.scrollLeft=ui.bs[0];bo.scrollTop=ui.bs[1]}else if(!keep.board&&!ui.bs){const z=zm();bo.scrollLeft=Math.max(0,BW*z/2-bo.clientWidth/2);bo.scrollTop=Math.max(0,BH*z/2-bo.clientHeight/2);ui.bs=[bo.scrollLeft,bo.scrollTop]}
 if(ui.focusW){const o=bd().wins.find(x=>x.id==ui.focusW),z=zm();if(o){const vw=bo.clientWidth,vh=bo.clientHeight,ox=o.x*z,oy=o.y*z;if(ox<bo.scrollLeft||ox+Math.min(o.w*z,vw)>bo.scrollLeft+vw)bo.scrollLeft=Math.max(0,ox-24);if(oy<bo.scrollTop||oy+Math.min(o.h*z,vh)>bo.scrollTop+vh)bo.scrollTop=Math.max(0,oy-24)}}zlab()}
 if(plr&&ui.drw)try{growAll()}catch(e){}fitSpo();ui.drwAn='';
-ui.focusW=null;try{const cl=eid('chatlist');if(cl){cl.scrollTop=cl.scrollHeight;cl.dataset.i='1'}}catch(e){}scrollTo(0,y)}
+ui.focusW=null;try{['chatlist','dicelist'].forEach(i=>{const cl=eid(i);if(cl){cl.scrollTop=cl.scrollHeight;cl.dataset.i='1'}})}catch(e){}scrollTo(0,y)}
 document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.id=='board')ui.bs=[t.scrollLeft,t.scrollTop]},true);
 function wobj(id,fx){if(id=='PJ')return bd().pj;const o=bd().wins.find(x=>x.id==id);return o&&fx&&o.f?o.f:o}
 document.addEventListener('pointerdown',e=>{const t=e.target;if(!t||!t.closest)return;const w=t.closest('.win');if(!w)return;const FX=w.dataset.wid=='PJ'||w.dataset.fx=='1',o=wobj(w.dataset.wid,w.dataset.fx=='1');if(!o)return;

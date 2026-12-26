@@ -151,3 +151,13 @@ body:has(#app.wide){padding-bottom:0;overflow:hidden}
 .hkt{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.hkt .tag{font-size:11px}.hkc{display:inline-flex;align-items:center;padding:4px 10px}.hkc.on{outline:2px solid var(--acc)}
 .pgrid.rt{grid-template-columns:repeat(3,minmax(0,1fr)) 1.2fr}.pgrid.rt .pn.c{grid-column:1}.pgrid.rt .pn.d{grid-column:2}.pgrid.rt .pn.p{grid-column:3}.pgrid.rt .pn.me{grid-column:4}@media(max-width:1100px){.pps{display:none}}
 .ppadv{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.ppadv .sm{padding:5px 2px;background:var(--line);color:var(--ink)}.ppadv .sm.on{background:var(--acc);color:#fff;font-weight:700}.ppgo small+small{display:block}
+
+/* dado 3D */
+#dieov{position:fixed;inset:0;z-index:100003;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#000c 0%,#0000 74%);opacity:0;animation:shin .25s forwards}
+#dieov.out{animation:shout .6s ease-in-out forwards}
+#dieov canvas{max-width:calc(100vw - 20px)}
+#dieov .dtx{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:-6px;background:#000c;border-radius:16px;padding:8px 22px!important;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s;text-align:center;padding:0 14px;color:#fff;text-shadow:0 2px 8px #000}
+#dieov.res .dtx{opacity:1;transform:none}
+#dieov .dwho{font-size:17px}#dieov .dsb{font-size:13px;opacity:.9;max-width:92vw}
+#dieov .dv{font-size:64px;line-height:1;color:#ffe9a8}#dieov .dv.ok{color:#ffd23f}#dieov .dv.bad{color:#ff6b6b}
+#d3t.off{opacity:.45}

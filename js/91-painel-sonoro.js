@@ -81,7 +81,7 @@ if(ev.p&&ev.p===myPid())return;if(R.role=='m'&&!ev.p)return;
 if(ev.s&&SFXF[ev.s])fxPlay(ev.s);else if(ev.sid)fxRemote(ev);
 if(!/^[-\w]{3,60}$/.test(String(ev.i||'')))return;
 let u=ICACHE[ev.i];if(!u){const v=await dbx('GET','salas/'+R.code+'/imgs/'+ev.i);if(imgOk(v)){u=v;ICACHE[ev.i]=v}}
-if(u)showOv(u,+ev.d>0?Math.min(+ev.d,10000):0)}catch(e){}finally{shBusy=false}}
+if(u){const ms=+ev.d>0?Math.min(+ev.d,10000):0;showOv(u,ms);FXD=Date.now()+(ms||4500)+750}}catch(e){}finally{shBusy=false}}
 async function showToPlayers(src){if(!R||R.role!='m'||!/^data:image\//.test(src||''))return;const warn=t=>{try{$('#res').innerHTML=t}catch(e){}};
 warn('⏳ Enviando a imagem aos jogadores…');
 let u=src;if(src.length>700000&&!/^data:image\/gif/.test(src)){u=await new Promise(r=>{fetch(src).then(x=>x.blob()).then(b=>imgFile(new File([b],'i',{type:b.type}),1000,.8,r)).catch(()=>r(''))});if(!u)u=src}

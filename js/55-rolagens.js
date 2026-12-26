@@ -1,7 +1,7 @@
 /* 55-rolagens — Rolagens de dados */
 function roll(l,m,ch){ch=ch||cc();const bd=(ch&&ch.bd)||{},bn=Math.round(+bd.n)||0,at=A.find(x=>l.endsWith(x[1])||l.endsWith(x[1]+')'));m=+m||0;if(bn&&bd.a&&(bd.a=='*'||(at&&at[0]==bd.a))){m+=bn;l+=` [bônus ${bn>0?'+':''}${bn}]`}
 const n=ui.adv?2:1,d=[...Array(n)].map(()=>1+Math.floor(Math.random()*50)),v=ui.adv>0?Math.max(...d):ui.adv<0?Math.min(...d):d[0],t=v+m;
-$('#res').innerHTML=`<b>${E(l)}</b>: d50 ${n>1?`(${d.join(', ')}) `:''}<b class="big">${v}</b> ${m<0?'−':'+'} ${Math.abs(m)} = <b class="big">${t}</b> ${v==50?'⭐ Crítico':v==1?'💀 Falha Catastrófica':t>=31?'✅':'⚠️'}`;logRoll({k:'t',l:xs(l,80),d:d,v:v,b:m,t:t,a:ui.adv|0});return{v,t,m}}
+$('#res').innerHTML=`<b>${E(l)}</b>: d50 ${n>1?`(${d.join(', ')}) `:''}<b class="big">${v}</b> ${m<0?'−':'+'} ${Math.abs(m)} = <b class="big">${t}</b> ${v==50?'⭐ Crítico':v==1?'💀 Falha Catastrófica':t>=31?'✅':'⚠️'}`;logRoll({k:'t',l:xs(l,80),d:d,v:v,b:m,t:t,a:ui.adv|0});try{dieRoll({v,d,a:ui.adv|0,t,who:R?R.name:(ch&&ch.nome)||'Você',sub:xs(l,60)})}catch(e){}return{v,t,m}}
 /* características da habilidade: h.dk guarda uma ou mais letras (ex.: 'd', 'bk'); dado/atributo/perícia valem para a habilidade toda */
 const HK=[['d','⚔️ Dano'],['c','💚 Cura'],['b','🛡️ Barreira'],['u','⬆️ Buff'],['w','⬇️ Debuff'],['k','⛓️ Controle'],['e','🌀 Efeito']],HKC={d:'bad',c:'hp',b:'mn',u:'fe',w:'bad',k:'mn',e:'acc'};
 const hkl=v=>HK.filter(x=>String(v||'').includes(x[0])),hkn=v=>hkl(v).map(x=>x[1]).join(' + ')||'Efeito',hkHas=(h,k)=>String(h&&h.dk||'').includes(k),hkCor=v=>'var(--'+(HKC[(hkl(v)[0]||['d'])[0]])+')';

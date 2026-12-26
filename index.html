@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Gods — Fichas</title><link rel="icon" type="image/png" sizes="64x64" href="img/icones/favicon-64.png"><link rel="icon" type="image/png" sizes="192x192" href="img/icones/icon-192.png"><link rel="apple-touch-icon" sizes="192x192" href="img/icones/apple-touch-192.png"><link rel="apple-touch-icon" href="img/icones/apple-touch.png">
 <link rel="stylesheet" href="css/estilo.css"></head><body><div class="w" id="app"></div>
-<div id="bar"><button data-a="d50">🎲 d50</button><button data-a="d100">🎲 d100</button><select id="adv"><option value="0">Normal</option><option value="1">Vantagem</option><option value="-1">Desvantagem</option></select><div id="res" class="mut">Clique em 🎲 numa perícia ou atributo.</div></div>
+<div id="bar"><button data-a="d50">🎲 d50</button><button data-a="d100">🎲 d100</button><button data-a="d3t" id="d3t" title="Dado 3D: ligado/desligado">🧊 3D</button><select id="adv"><option value="0">Normal</option><option value="1">Vantagem</option><option value="-1">Desvantagem</option></select><div id="res" class="mut">Clique em 🎲 numa perícia ou atributo.</div></div>
 <datalist id="oc"></datalist><datalist id="dtam"><option>Minúsculo</option><option>Pequeno</option><option>Médio</option><option>Grande</option><option>Enorme</option><option>Colossal</option></datalist><datalist id="dcla"><option>Comum</option><option>Elite</option><option>Chefe</option><option>Chefe final</option><option>Lendário</option></datalist><datalist id="dtip"><option>Besta</option><option>Humanoide</option><option>Morto-vivo</option><option>Demônio</option><option>Anjo</option><option>Elemental</option><option>Planta</option><option>Construto</option><option>Dragão</option><option>Monstruosidade</option></datalist>
 <script src="js/01-tema.js"></script>
 <script src="js/10-dados-base.js"></script>
@@ -35,6 +35,7 @@
 <script src="js/73-mesa-janelas.js"></script>
 <script src="js/74-painel-jogador.js"></script>
 <script src="js/75-sons-habilidades.js"></script>
+<script src="js/76-dado-3d.js"></script>
 <script src="js/80-novidades.js"></script>
 <script src="js/81-mapa-zoom.js"></script>
 <script src="js/90-aleatorizador.js"></script>
