@@ -39,6 +39,7 @@ sombra:(a,o,t)=>{[160,164].forEach(f=>fxTone(a,o,t,{d:1.1,f,f2:60,v:.16,ty:'sawt
 divino:(a,o,t)=>{[262,330,392,523].forEach(f=>fxTone(a,o,t,{d:1.5,f,v:.12,at:.3}));fxTone(a,o,t,{t:.2,d:1.3,f:1047,v:.05,at:.3})},
 rugido:(a,o,t)=>{fxTone(a,o,t,{d:.9,f:110,f2:55,v:.35,ty:'sawtooth',at:.08});fxTone(a,o,t,{d:.9,f:113,f2:57,v:.3,ty:'sawtooth',at:.08});fxNoise(a,o,t,{d:.9,f:500,f2:150,v:.4,at:.1})},
 sino:(a,o,t)=>{[[880,.3],[1318,.18],[2200,.1],[1780,.08]].forEach(([f,v],i)=>fxTone(a,o,t,{d:1.5-i*.2,f,v,at:.005}))}};
+const HAB_IMG_MS=1500; /* tempo (ms) que a imagem da habilidade fica na tela */
 /* toca um som (volume do jogador respeitado; "Sons do mestre" mutado = silêncio) */
 function fxPlay(id){if(!SFXF[id]||ui.smute)return;const a=fxCtx();if(!a)return;try{const o=a.createGain();o.gain.value=.55*sndPv();o.connect(a.destination);SFXF[id](a,o,a.currentTime+.02)}catch(e){}}
 const fxUp=new Map();
@@ -48,7 +49,7 @@ if(src.length>700000&&!/^data:image\/gif/.test(src)){u=await new Promise(r=>{fet
 const r=await dbx('POST','salas/'+R.code+'/imgs',u);if(!r||!r.name)throw 0;ICACHE[r.name]=u;fxUp.set(key,r.name);return r.name}
 /* avisa a sala: som e/ou imagem (não vai para o chat) */
 async function fxBroadcast(s,src){if(!R||!dbUrl())return;try{let nm='';if(src)nm=await shareImg(src);const k=Date.now().toString(36)+Math.random().toString(36).slice(2,5);R.shk=k;
-await dbx('PUT','salas/'+R.code+'/show',{...(nm?{i:nm}:{}),...(s?{s}:{}),k,t:Date.now(),p:myPid(),m:R.role=='m'?1:0})}catch(e){}}
+await dbx('PUT','salas/'+R.code+'/show',{...(nm?{i:nm,d:HAB_IMG_MS}:{}),...(s?{s}:{}),k,t:Date.now(),p:myPid(),m:R.role=='m'?1:0})}catch(e){}}
 /* habilidade usada: toca o som e mostra a imagem para a sala */
-function habFx(h){if(!h)return;const s=SFXF[h.snd]?h.snd:'',src=imgOk(h.img)?h.img:'';if(s)fxPlay(s);if(src&&R&&R.role=='p')showOv(src);if(s||src)fxBroadcast(s,src)}
+function habFx(h){if(!h)return;const s=SFXF[h.snd]?h.snd:'',src=imgOk(h.img)?h.img:'';if(s)fxPlay(s);if(src&&R&&R.role=='p')showOv(src,HAB_IMG_MS);if(s||src)fxBroadcast(s,src)}
 function armaFx(w){const s=w&&SFXF[w.snd]?w.snd:'';if(!s)return;fxPlay(s);fxBroadcast(s,'')}

@@ -70,9 +70,9 @@ sp(c,pp,{w:+(wr.width/sr.width*100).toFixed(2),x:abs?+((wr.left-sr.left)/sr.widt
 document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end)})();
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.id=='ocq'){ui.ocq=t.value;const l=eid('ocl');if(l)l.innerHTML=ocList(cc())}});
 let shBusy=false,shT=0;
-function showOv(u){try{const o=document.getElementById('shov');if(o)o.remove();clearTimeout(shT)}catch(e){}
+function showOv(u,ms){try{const o=document.getElementById('shov');if(o)o.remove();clearTimeout(shT)}catch(e){}
 const d=document.createElement('div');d.id='shov';d.innerHTML='<img alt="">';d.firstChild.src=u;d.addEventListener('click',()=>{d.remove();clearTimeout(shT)});document.body.appendChild(d);
-shT=setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),550)},4500)}
+shT=setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),550)},ms||4500)}
 async function pollShow(){if(!R||shBusy)return;shBusy=true;try{const ev=await dbx('GET','salas/'+R.code+'/show');
 if(!ev||typeof ev!='object'||!ev.k){R.shk=R.shk||'';return}
 if(R.shk===undefined){R.shk=ev.k;return}
@@ -81,7 +81,7 @@ if(ev.p&&ev.p===myPid())return;if(R.role=='m'&&!ev.p)return;
 if(ev.s&&SFXF[ev.s])fxPlay(ev.s);
 if(!/^[-\w]{3,60}$/.test(String(ev.i||'')))return;
 let u=ICACHE[ev.i];if(!u){const v=await dbx('GET','salas/'+R.code+'/imgs/'+ev.i);if(imgOk(v)){u=v;ICACHE[ev.i]=v}}
-if(u)showOv(u)}catch(e){}finally{shBusy=false}}
+if(u)showOv(u,+ev.d>0?Math.min(+ev.d,10000):0)}catch(e){}finally{shBusy=false}}
 async function showToPlayers(src){if(!R||R.role!='m'||!/^data:image\//.test(src||''))return;const warn=t=>{try{$('#res').innerHTML=t}catch(e){}};
 warn('⏳ Enviando a imagem aos jogadores…');
 let u=src;if(src.length>700000&&!/^data:image\/gif/.test(src)){u=await new Promise(r=>{fetch(src).then(x=>x.blob()).then(b=>imgFile(new File([b],'i',{type:b.type}),1000,.8,r)).catch(()=>r(''))});if(!u)u=src}

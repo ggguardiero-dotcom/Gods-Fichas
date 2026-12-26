@@ -29,6 +29,7 @@ const u=await p.evaluate(async code=>{window.TOC=[];const o=window.fxPlay;window
 ok(u.tocou.includes('fogo'),'quem usa ouve o som da habilidade');
 ok(u.show&&u.show.s=='fogo'&&u.show.i&&u.show.p==u.pidA&&u.show.m===0,'evento "show" com som e imagem enviado à sala');
 ok(u.ov,'o jogador que usou também vê a imagem aparecer');
+ok(u.show&&u.show.d==1500,'a imagem da habilidade fica 1,5 s (aviso da sala traz d=1500)');
 ok(u.chat==0,'nada foi anexado ao chat');
 ok(u.imgs==1,'a imagem foi enviada uma vez');
 // 4) segundo uso não reenvia a imagem
@@ -40,6 +41,7 @@ const rcv=await p.evaluate(async code=>{window.TOC=[];const c2=nc('pers');c2.nom
  const ev=await dbx('GET','salas/'+code+'/show');R.shk='antigo';await pollShow();await new Promise(r=>setTimeout(r,300));
  const ov=document.getElementById('shov');return{tocou:TOC.slice(),ov:!!ov,img:ov&&ov.firstChild&&/^data:image/.test(ov.firstChild.src)}},sala);
 ok(rcv.tocou.includes('fogo')&&rcv.ov&&rcv.img,'outro jogador ouve o som e vê a imagem na tela');
+await W(2600);ok(await p.evaluate(()=>!document.getElementById('shov')),'a imagem some sozinha depois de ~1,5 s (+ desvanecer)');
 // 6) o próprio autor não repete; mestre recebe de jogador
 const own=await p.evaluate(async code=>{document.getElementById('shov')&&document.getElementById('shov').remove();window.TOC=[];R=window.RA;R.shk='antigo';await pollShow();await new Promise(r=>setTimeout(r,200));return{ov:!!document.getElementById('shov'),tocou:TOC.length}},sala);
 ok(!own.ov&&own.tocou==0,'quem usou não recebe o próprio evento de volta');
