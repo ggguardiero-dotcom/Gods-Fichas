@@ -1,5 +1,6 @@
 /* 80-novidades — Log de mudanças (Novidades) */
 const CHLOG=[
+'Painel do jogador: habilidades e armas numa grade compacta de golpes (▶ marca o escolhido; Usar, Efeito e Dano ficam embaixo). Armas agora pedem atributo e perícia, somam ao dano com Buff/Debuff e vantagem, e mostram a imagem ao rolar.',
 'Mestre: agora altera as estatísticas dos jogadores na sala (Vida, Mana, Fé, PV Temp, Graça e a Vida/Mana dos pets) com − e ＋ e quantidade. O jogador recebe e aplica na própria ficha.',
 'Quadro do mestre: Nota e Imagem viraram uma janela só (＋ Adicionar → Imagem / Anexo). Estique ou encolha a imagem como quiser (Shift mantém a proporção) e use o Anexo, uma caixa de texto que você move e redimensiona onde quiser. Notas antigas foram convertidas.',
 'Corrigido: a tela ficava em branco ao reabrir o site com uma sala de mestre salva',
@@ -8,6 +9,5 @@ const CHLOG=[
 'Rolador do painel: caixas de Buff (+) e Debuff (−) somam ao d50 e às habilidades; vantagem e desvantagem agora também valem nas habilidades com dado',
 'Rolador do painel "Meu personagem": listas de atributo e perícia compactas e no estilo do site',
 'Sala (jogador): organize as janelas do seu jeito: mude a ordem com ◀ ▶ e feche as que não usa (✕) para dar espaço às outras',
-'Dado 3D de 50 lados: aparece ao rolar d50 (depois da imagem da habilidade, se tiver) e anuncia quem jogou e o valor. O botão 🧊 3D liga e desliga',
-'Histórico de dados em ordem: o mais antigo em cima e o mais novo embaixo',];
+'Dado 3D de 50 lados: aparece ao rolar d50 (depois da imagem da habilidade, se tiver) e anuncia quem jogou e o valor. O botão 🧊 3D liga e desliga',];
 function clOpen(){const old=document.getElementById('clg');if(old)old.remove();const v=document.createElement('div');v.id='clg';v.className='mod';v.setAttribute('data-a','chx');v.innerHTML='<div class="card lvcm" data-a="noop"><div class="fl" style="justify-content:space-between;position:sticky;top:-12px;background:var(--card);padding:6px 0;margin-top:-6px;z-index:1"><b style="font-size:17px">🆕 Novidades</b><button data-a="chx" style="background:var(--line);color:var(--ink)" title="Fechar">✕</button></div><p class="mut" style="margin:4px 0 8px">Últimas 10 atualizações, da mais recente para a mais antiga:</p>'+'<ul style="margin:6px 0 0;padding-left:20px">'+CHLOG.map(x=>'<li style="margin:6px 0">'+E(x)+'</li>').join('')+'</ul>'+'</div>';document.body.appendChild(v)}

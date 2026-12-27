@@ -97,6 +97,9 @@ case'addw':c.armas.push({n:'',d:'',x:'',img:''});break;
 case'delw':c.armas.splice(+d.i,1);break;
 case'rolld':rollDmg(c.armas[+d.i],c);save();render();return;
 case'wrf':rfWeapon(c,+d.i);break;
+case'wrw':{const t=S.chars.find(x=>x.id==d.cid),w=t&&t.armas[+d.i];if(w){rollDmg(w,t);save();render()}return}
+case'wrfp':{const t=S.chars.find(x=>x.id==d.cid);rfWeapon(t,+d.i);save();render();return}
+case'mvs':ui.pgs=d.k+':'+d.i;render();return;
 case'rfs':{const h=c.hab[+d.i];if(h&&!h.rfp&&el.value)h.rf=el.value;break}
 case'rfx':{const t=S.chars.find(x=>x.id==(d.cid||c.id));if(t)rfToggle(t,+d.i);break}
 case'foto':{const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,320/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=im.width*s;cv.height=im.height*s;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);c.foto=cv.toDataURL('image/jpeg',.8);save();render()};im.src=r.result};r.readAsDataURL(f);return}

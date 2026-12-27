@@ -70,4 +70,4 @@ const ext=((/\.([a-z0-9]+)$/i.exec(f.name)||[])[1]||'').toLowerCase(),mime=/^aud
 o.sndf=url.replace(/^data:[^;,]*/,'data:'+mime);o.sndn=xs(f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim(),40)||'Som';o.snd='meu';save();render();say('🔊 Som <b>'+E(o.sndn)+'</b> importado.')}
 /* habilidade usada: toca o som e mostra a imagem para a sala */
 function habFx(h){if(!h)return;const f=fxOf(h),src=imgOk(h.img)?h.img:'';fxGo(f);if(src&&R&&R.role=='p'){showOv(src,HAB_IMG_MS);FXD=Date.now()+HAB_IMG_MS+750}if(f||src)fxBroadcast(f,src)}
-function armaFx(w){const f=fxOf(w);if(!f)return;fxGo(f);fxBroadcast(f,'')}
+function armaFx(w){habFx(w)}

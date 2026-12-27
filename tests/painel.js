@@ -11,11 +11,11 @@ await p.evaluate(async()=>{ui.view='sala';ui.sr='m';ui.sf=ui.sf||{};ui.sf.nome='
  c.hab=[{t:'Arcana',n:'Caminho',e:'Fogo',lim:30,b:{[Object.keys(COST.A)[0]]:4},d:'',ef:'',o:0,dk:'d',dm:'2d6',da:A[3][0],dp:sk},{t:'Arcana',n:'Luz',e:'Fogo',lim:30,b:{[Object.keys(COST.A)[0]]:4},d:'',ef:'',o:0}];
  R=null;ui.sf={nome:'Ana',cod:code,char:c.id};ui.sr='p';await entrarSala();ui.drw=false;render()});await W(400);
 // 1) painel aparece com estatísticas, atributos, rolador e habilidades
-const a=await p.evaluate(()=>{const e=document.querySelector('.pn.me');const q=s=>e&&e.querySelectorAll(s).length;return{existe:!!e,txt:e&&e.textContent,barras:q('.ppb'),attrs:q('.ppa .chip'),sels:q('.ppdd'),habs:q('.phr'),usar:q('[data-a=pu]'),efeito:q('[data-a=wrh]'),cols:getComputedStyle(document.querySelector('.pgrid')).gridTemplateColumns.split(' ').length}});
+const a=await p.evaluate(()=>{const e=document.querySelector('.pn.me');const q=s=>e&&e.querySelectorAll(s).length;return{existe:!!e,txt:e&&e.textContent,barras:q('.ppb'),attrs:q('.ppa .chip'),sels:q('.ppdd'),habs:q('.mvt[data-k=h]'),usar:q('[data-a=pu]'),efeito:q('[data-a=wrh]'),selA:q('.mvt.on'),cols:getComputedStyle(document.querySelector('.pgrid')).gridTemplateColumns.split(' ').length}});
 ok(a.existe&&/Mobios/.test(a.txt),'painel "Meu personagem" aparece com o nome do personagem');
 ok(a.barras==3&&a.attrs==0,'mostra Vida/Mana/Fé, sem os botões de atributo ('+a.barras+' barras, '+a.attrs+' botões)');
 ok(a.sels==2,'rolador com seleção de atributo e de perícia');
-ok(a.habs==2&&a.usar==2&&a.efeito==1,'habilidades: Usar em todas, Efeito só na que tem dado ('+a.habs+'/'+a.usar+'/'+a.efeito+')');
+ok(a.habs==2&&a.selA==1&&a.usar==1&&a.efeito==1,'habilidades em grade de golpes: uma escolhida (▶) mostra Usar e Efeito ('+a.habs+' golpes, '+a.usar+' Usar, '+a.efeito+' Efeito)');
 ok(a.cols==4,'desktop: 4 colunas (meu painel, chat, histórico, jogadores)');
 // 2) rolar atributo + perícia
 const r=await p.evaluate(async()=>{window.pk=async(k,v)=>{document.querySelector(`[data-a=ppdd][data-k=${k}]`).click();await new Promise(r=>setTimeout(r,60));const it=[...document.querySelectorAll('#ppmenu .pm-i')].find(x=>x.dataset.v===v);it.click();await new Promise(r=>setTimeout(r,100))};const c=ppChar(),k=calc(c),sk=window.SK0;const nl=[];const o=window.logRoll;window.logRoll=function(x){nl.push(x);return o.apply(this,arguments)};
@@ -45,7 +45,7 @@ ok(r2.b==r2.esp,'sem perícia: só o atributo entra na conta');
 // 5) Usar: gasta mana e rola só com o nome; Efeito mostra tipo
 const r4=await p.evaluate(async()=>{const c=ppChar();c.mn=calc(c).mnM;render();const antes=c.mn;document.querySelector('[data-a=pu][data-i="0"]').click();await new Promise(r=>setTimeout(r,150));
  const h1=document.getElementById('res').innerHTML,dep=ppChar().mn;document.querySelector('[data-a=wrh][data-i="0"]').click();await new Promise(r=>setTimeout(r,150));const h2=document.getElementById('res').innerHTML;
- document.querySelector('[data-a=pu][data-i="1"]').click();await new Promise(r=>setTimeout(r,150));const h3=document.getElementById('res').innerHTML;
+ document.querySelector('.mvt[data-k=h][data-i="1"]').click();await new Promise(r=>setTimeout(r,100));document.querySelector('[data-a=pu][data-i="1"]').click();await new Promise(r=>setTimeout(r,150));const h3=document.getElementById('res').innerHTML;
  return{antes,dep,h1,h2,h3}});
 ok(r4.dep<r4.antes&&/usa/.test(r4.h1)&&/class="big"/.test(r4.h1),'Usar gasta Mana e já rola o dado');
 ok(!/Dano|2d6/.test(r4.h1.split('<br>').slice(1).join('<br>')),'rolagem do Usar mostra só o nome');
