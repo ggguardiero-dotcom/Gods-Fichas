@@ -1,5 +1,6 @@
 /* 80-novidades — Log de mudanças (Novidades) */
 const CHLOG=[
+'Barras de Vida, Mana e Fé redesenhadas: formato inclinado (paralelogramo), cores mais vivas com brilho e animação suave quando o valor sobe ou desce.',
 'Equipamentos: armaduras e acessórios ganharam caixas de bônus de Vida, Mana e Fé (além da CA); quando estão como Equipado, somam nos máximos da ficha.',
 'Ficha: a aba Equipamentos agora tem sub-abas (Armaduras, Acessórios, Armas, Itens e Consumíveis), no mesmo estilo das abas da ficha, com contador de itens em cada uma.',
 'Ficha: a CA do topo ganhou o botão ⓘ (mostra de onde vem cada ponto: raça, classe, armaduras, acessórios e ajuste manual) e o botão ↺ para restaurar a CA calculada.',
@@ -8,6 +9,5 @@ const CHLOG=[
 'Painel do jogador: habilidades e armas numa grade compacta de golpes (▶ marca o escolhido; Usar, Efeito e Dano ficam embaixo). Armas agora pedem atributo e perícia, somam ao dano com Buff/Debuff e vantagem, e mostram a imagem ao rolar.',
 'Mestre: agora altera as estatísticas dos jogadores na sala (Vida, Mana, Fé, PV Temp, Graça e a Vida/Mana dos pets) com − e ＋ e quantidade. O jogador recebe e aplica na própria ficha.',
 'Quadro do mestre: Nota e Imagem viraram uma janela só (＋ Adicionar → Imagem / Anexo). Estique ou encolha a imagem como quiser (Shift mantém a proporção) e use o Anexo, uma caixa de texto que você move e redimensiona onde quiser. Notas antigas foram convertidas.',
-'Corrigido: a tela ficava em branco ao reabrir o site com uma sala de mestre salva',
-'Quadro do mestre: nova janela de Imagem (＋ Adicionar → Imagem, ou solte um arquivo no quadro). A moldura acompanha a imagem, o tamanho é livre (arraste o canto ou use − e ＋) e a nota é opcional pela caixa Nota',];
+'Corrigido: a tela ficava em branco ao reabrir o site com uma sala de mestre salva',];
 function clOpen(){const old=document.getElementById('clg');if(old)old.remove();const v=document.createElement('div');v.id='clg';v.className='mod';v.setAttribute('data-a','chx');v.innerHTML='<div class="card lvcm" data-a="noop"><div class="fl" style="justify-content:space-between;position:sticky;top:-12px;background:var(--card);padding:6px 0;margin-top:-6px;z-index:1"><b style="font-size:17px">🆕 Novidades</b><button data-a="chx" style="background:var(--line);color:var(--ink)" title="Fechar">✕</button></div><p class="mut" style="margin:4px 0 8px">Últimas 10 atualizações, da mais recente para a mais antiga:</p>'+'<ul style="margin:6px 0 0;padding-left:20px">'+CHLOG.map(x=>'<li style="margin:6px 0">'+E(x)+'</li>').join('')+'</ul>'+'</div>';document.body.appendChild(v)}
