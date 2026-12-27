@@ -1,7 +1,7 @@
 /* 57-eventos-gerais — Eventos globais e autocompletar */
 function setB(el){const c=el.dataset.cid?S.chars.find(x=>x.id==el.dataset.cid):cc();if(!c)return;sp(c,el.dataset.b,el.type=='number'?(+el.value||0):el.value);save()}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&!/^(SELECT|INPUT|OPTION)$/.test(el.tagName))act(el)});
-document.addEventListener('change',e=>{const el=e.target;if(el.dataset.a&&/^(SELECT|INPUT)$/.test(el.tagName))return act(el);if(el.dataset.b){setB(el);if(el.tagName=='SELECT'||el.type=='number'||el.dataset.b=='ocup'||/^hab\.\d+\.dm$/.test(el.dataset.b))render()}});
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset.a&&/^(SELECT|INPUT)$/.test(el.tagName))return act(el);if(el.dataset.b){setB(el);if(/^(armad|acess)\./.test(el.dataset.b)){const c0=cc();if(c0)clampRes(c0)}if(el.tagName=='SELECT'||el.type=='number'||el.dataset.b=='ocup'||/^hab\.\d+\.dm$/.test(el.dataset.b))render()}});
 document.addEventListener('input',e=>{const el=e.target;if(el.dataset.b&&(el.tagName=='TEXTAREA'||el.type=='text'))setB(el)});
 function popEl(){let p=eid('fpop');if(!p){p=document.createElement('div');p.id='fpop';p.innerHTML='<button type="button" data-f="b" title="Negrito (Ctrl+B)"><b>B</b></button><button type="button" data-f="i" title="Itálico (Ctrl+I)"><i>I</i></button>';document.body.appendChild(p);
 p.addEventListener('mousedown',e=>e.preventDefault());

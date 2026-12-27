@@ -39,7 +39,7 @@ case'newx':ui.nm=false;break;case'rndopen':ui.nm=false;rndOpen();break;
 case'newt':{ui.nm=false;const n=ncT(d.t);S.chars.push(n);S.cur=n.id;ui.tab='geral';ui.hi=0;break}
 case'del':ui.menu=false;ui.cf={t:'del'};break;
 case'cfno':ui.cf=null;break;
-case'cfok':{const q=ui.cf;ui.cf=null;if(!q)break;if(q.t=='del'){bkSnap('antes de excluir',true);const own=c.tipo=='pet'?S.chars.find(o=>o.id==c.dono&&o.tipo!='pet'):null;S.chars=S.chars.filter(x=>x!=c&&!(c.tipo!='pet'&&x.tipo=='pet'&&x.dono==c.id));if(!S.chars.length)S.chars.push(nc());S.cur=own?own.id:(selChars()[0]||S.chars[0]).id;ui.hi=0;ui.tab=own?'hab':'geral'}else if(q.t=='delh'){c.hab.splice(+q.i,1)}else if(q.t=='delq'){(c[q.l]||[]).splice(+q.i,1)}else if(q.fn){q.fn()}break}
+case'cfok':{const q=ui.cf;ui.cf=null;if(!q)break;if(q.t=='del'){bkSnap('antes de excluir',true);const own=c.tipo=='pet'?S.chars.find(o=>o.id==c.dono&&o.tipo!='pet'):null;S.chars=S.chars.filter(x=>x!=c&&!(c.tipo!='pet'&&x.tipo=='pet'&&x.dono==c.id));if(!S.chars.length)S.chars.push(nc());S.cur=own?own.id:(selChars()[0]||S.chars[0]).id;ui.hi=0;ui.tab=own?'hab':'geral'}else if(q.t=='delh'){c.hab.splice(+q.i,1)}else if(q.t=='delq'){(c[q.l]||[]).splice(+q.i,1);clampRes(c)}else if(q.fn){q.fn()}break}
 case'sel':S.cur=el.value;ui.hi=0;break;
 case'addpet':{const p=ncT('pet');p.dono=c.id;S.chars.push(p);if(R&&R.role=='p'&&ui.view=='sala')ui.drwc=p.id;else S.cur=p.id;ui.tab='geral';ui.hi=0;break}
 case'padj':{const p=S.chars.find(x=>x.id==d.id&&x.tipo=='pet'),kk=['hp','mn','fe'].includes(d.k)?d.k:'hp';if(p){const q=calc(p);hpApply(p,kk,v,{hp:q.hpM,mn:q.mnM,fe:q.feM}[kk])}break}
@@ -116,7 +116,7 @@ case'edc':ui.ed=null;break;
 case'edset':{const r=$('#edv').value;if(r===''||isNaN(+r))return;c.mod[ui.ed]=Math.max(0,Math.round(+r))-k[ui.ed+'B'];break}
 case'edd':{const n=Math.round(+$('#edq').value||0);if(!n)return;const b=k[ui.ed+'B'];c.mod[ui.ed]=Math.max(-b,(+c.mod[ui.ed]||0)+n*(+d.s));break}
 case'edrs':c.mod[ui.ed]=0;c.modn[ui.ed]='';break;
-case'eqon':c[d.l][+d.i].on=el.checked;break;
+case'eqon':c[d.l][+d.i].on=el.checked;clampRes(c);break;
 case'addi':if(Array.isArray(c[d.l]))c[d.l].push({n:'',d:'',img:''});break;
 case'addq':c[d.l].push({n:'',ca:0,d:'',on:true,img:''});break;
 case'delq':ui.cf={t:'delq',l:d.l,i:d.i};break;
