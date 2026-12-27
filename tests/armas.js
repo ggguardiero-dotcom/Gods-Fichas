@@ -54,6 +54,13 @@ const im=await p.evaluate(async()=>{const c=cc();const so=document.getElementByI
  const so2=document.getElementById('shov');rollDmg(c.armas[1],c);await new Promise(r=>setTimeout(r,200));return{com:t1,sem:!!document.getElementById('shov')}});
 ok(im.com&&!im.sem,'ao rolar o dano, a imagem anexada à arma aparece (arma sem imagem: nada aparece)');
 
+// 3b) botões da ficha: 🎲 Dado (d50 com animação) e 💥 Dano
+await p.evaluate(()=>{R=window.RP;ui.view='';ui.tab='eq';ui.eqt='armas';ui.adv=0;render()});await W(250);
+const edb=await p.evaluate(async()=>{const w=document.querySelector('#eqs [data-a=rolat][data-i="0"]'),d=document.querySelector('#eqs [data-a=rolld][data-i="0"]');const q=[];const od=window.dieRoll;window.dieRoll=o=>q.push(o);const nl=window.LG.length;w&&w.click();await new Promise(r=>setTimeout(r,200));window.dieRoll=od;const x=window.LG[window.LG.length-1];
+ return{w:w&&w.textContent.trim(),d:d&&d.textContent.trim(),k:x&&x.k,anim:q.length,info:document.querySelector('#eqs .eqr small.mut[style*="margin:-2px"]').textContent}});
+ok(/Dado/.test(edb.w)&&/Dano/.test(edb.d),'a ficha tem os botões 🎲 Dado e 💥 Dano na arma ('+edb.w+' / '+edb.d+')');
+ok(edb.k=='t'&&edb.anim==1,'🎲 Dado da ficha rola o d50 e anima o dado 3D');
+ok(/Dado: d50 \+\d+/.test(edb.info)&&/Dano:/.test(edb.info),'o resumo mostra a soma do dado e do dano ('+edb.info.trim()+')');
 // 4) painel: grade de golpes com habilidades e armas
 await p.evaluate(()=>{R=window.RP;ui.view='sala';ui.pgs='';ui.drw=false;render()});await W(300);
 const g=await p.evaluate(()=>{const e=document.querySelector('.pn.me');if(!e)return{};const t=s=>[...e.querySelectorAll(s)];return{existe:true,h:t('.mvt[data-k=h]').length,w:t('.mvt[data-k=w]').map(x=>x.textContent.trim()),on:t('.mvt.on').length,usar:t('[data-a=pu]').length,dano:t('[data-a=wrw]').length,cols:getComputedStyle(e.querySelector('.mvg')).gridTemplateColumns.split(' ').length,sel:ui.pgs,antigo:t('.phr').length}});
@@ -66,6 +73,21 @@ ok(g2.on=='w0'&&g2.dano&&!g2.usar&&/Dano/.test(g2.info)&&g2.info.includes('Lâmi
 // rolar pelo painel
 const pr=await p.evaluate(async()=>{const nl=window.LG.length;document.querySelector('.pn.me [data-a=wrw]').click();await new Promise(r=>setTimeout(r,200));const x=window.LG[window.LG.length-1];return{novo:window.LG.length==nl+1,k:x&&x.k,an:x&&x.an,l:x&&x.l}});
 ok(pr.novo&&pr.k=='d'&&!!pr.an&&/Espada Curta/.test(pr.l),'🎲 Dano do painel rola a arma com atributo e perícia');
+// dado d50 da arma (com a animação do dado) pelo painel
+const da=await p.evaluate(async()=>{const c=cc(),k=calc(c),w=c.armas[0],sk=w.dp,at=w.da;ui.adv=0;c.mb=0;c.md=0;const q=[];const od=window.dieRoll;window.dieRoll=o=>q.push(o);const nl=window.LG.length;
+ const b=document.querySelector('.pn.me [data-a=wra]');const txt=b&&b.textContent;b&&b.click();await new Promise(r=>setTimeout(r,200));window.dieRoll=od;const x=window.LG[window.LG.length-1];
+ return{b:!!b,txt,novo:window.LG.length==nl+1,k:x&&x.k,l:x&&x.l,v:x&&x.v,bn:x&&x.b,t:x&&x.t,esp:(+k.tot[at]||0)+(BON[k.lv(sk)]||0),pt:x&&x.pt,anim:q.length,aq:q[0]&&q[0].v,apt:q[0]&&(q[0].pt||[]).map(y=>y[0]).join('|'),res:document.getElementById('res').textContent}});
+ok(da.b&&/Dado/.test(da.txt),'o painel da arma tem o botão 🎲 Dado ao lado do 💥 Dano');
+ok(da.novo&&da.k=='t'&&/Espada Curta/.test(da.l)&&da.bn==da.esp&&da.t==da.v+da.esp,'🎲 Dado rola um d50 de teste somando atributo e perícia da arma (d50 '+da.v+' + '+da.esp+' = '+da.t+')');
+ok(da.anim==1&&da.aq==da.v&&da.apt.split('|').length==2,'o dado 3D é animado com as partes da soma ('+da.apt+')');
+ok(/Espada Curta/.test(da.res)&&/d50/.test(da.res),'o resultado aparece na área de rolagens');
+const dm=await p.evaluate(async()=>{const c=cc();c.mb=3;c.md=1;render();const q=[];const od=window.dieRoll;window.dieRoll=o=>q.push(o);document.querySelector('.pn.me [data-a=wra]').click();await new Promise(r=>setTimeout(r,200));window.dieRoll=od;const x=window.LG[window.LG.length-1];c.mb=0;c.md=0;render();return{mv:x.pt.some(y=>/Buff/.test(y[0])),l:x.l}});
+ok(dm.mv&&/modificador \+2/.test(dm.l),'Buff/Debuff entra na soma do dado da arma ('+dm.l.slice(-24)+')');
+// arma sem atributo e sem perícia: dado puro; sem dano: só o Dado aparece
+await p.click('.pn.me .mvt[data-k=w][data-i="1"]');await W(250);
+const ar=await p.evaluate(async()=>{const c=cc();c.armas[1].d='';render();const e=document.querySelector('.pn.me');const r={dado:!!e.querySelector('[data-a=wra]'),dano:!!e.querySelector('[data-a=wrw]')};const nl=window.LG.length;e.querySelector('[data-a=wra]').click();await new Promise(r=>setTimeout(r,200));const x=window.LG[window.LG.length-1];c.armas[1].d='1d8';render();return{...r,novo:window.LG.length==nl+1,l:x.l,bn:x.b,ok:x.v>=1&&x.v<=50&&x.t==x.v}});
+ok(ar.dado&&!ar.dano&&ar.novo&&ar.bn==0&&ar.ok&&/Arco/.test(ar.l),'arma sem atributo/perícia e sem dano: o 🎲 Dado ainda rola um d50 puro');
+await p.click('.pn.me .mvt[data-k=w][data-i="0"]');await W(250);
 // reforço pelo painel
 const rf=await p.evaluate(async()=>{const c=cc();c.mn=calc(c).mnM;render();const b=document.querySelector('.pn.me [data-a=wrfp]');if(!b)return{b:false};b.click();await new Promise(r=>setTimeout(r,150));return{b:true,on:+c.armas[0].rfa}});
 ok(rf.b&&rf.on==1,'⚡ Reforço da arma pode ser marcado pelo painel');

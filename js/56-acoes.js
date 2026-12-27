@@ -95,9 +95,9 @@ case'neg':{const r=c.rel[+d.i];if(r)r.st=Math.max(-10,Math.min(10,(+r.st||0)+(+d
 case'star':{const r=c.rel[+d.i];if(r){const s=+d.s,cur=+r.st||0;r.st=cur<0?(-cur===s?cur+1:-s):(cur===s?s-1:s)}break}
 case'addw':c.armas.push({n:'',d:'',x:'',img:''});break;
 case'delw':c.armas.splice(+d.i,1);break;
-case'rolld':rollDmg(c.armas[+d.i],c);save();render();return;
+case'rolat':rollAtq(c.armas[+d.i],c);save();render();return;case'rolld':rollDmg(c.armas[+d.i],c);save();render();return;
 case'wrf':rfWeapon(c,+d.i);break;
-case'wrw':{const t=S.chars.find(x=>x.id==d.cid),w=t&&t.armas[+d.i];if(w){rollDmg(w,t);save();render()}return}
+case'wra':{const t=S.chars.find(x=>x.id==d.cid),w=t&&t.armas[+d.i];if(w){rollAtq(w,t);save();render()}return}case'wrw':{const t=S.chars.find(x=>x.id==d.cid),w=t&&t.armas[+d.i];if(w){rollDmg(w,t);save();render()}return}
 case'wrfp':{const t=S.chars.find(x=>x.id==d.cid);rfWeapon(t,+d.i);save();render();return}
 case'mvs':ui.pgs=d.k+':'+d.i;render();return;
 case'rfs':{const h=c.hab[+d.i];if(h&&!h.rfp&&el.value)h.rf=el.value;break}
