@@ -14,11 +14,33 @@ ok(eq.secs.join()=='armad,acess,armas,itens,cons'&&!eq.txt&&!eq.extra,'aba Equip
 // 2) CA do topo é um campo editável com a explicação
 const t=await p.evaluate(()=>{const i=document.querySelector('.ca input[data-a=caset]');return{ok:!!i,v:i&&i.value,ca:calc(cc()).ca,tip:i&&i.parentElement.title,cls:i&&i.className}});
 ok(t.ok&&+t.v==t.ca,'a CA do topo é um campo com o valor calculado ('+t.v+')');
-ok(/Raça/.test(t.tip)&&/Equipado/.test(t.tip)&&/Extra/.test(t.tip),'passar o mouse explica de onde vem a CA');
+const bt=await p.evaluate(()=>({info:!!document.querySelector('.ca [data-a=cainfo]'),rs:(()=>{const r=document.querySelector('.ca [data-a=careset]');return r&&{dis:r.disabled,vis:getComputedStyle(r).visibility}})()}));
+ok(bt.info&&bt.rs&&bt.rs.dis&&bt.rs.vis=='hidden','botão ⓘ aparece e o ↺ fica escondido enquanto não há ajuste');
 if(PR){const e=await p.$('.cas');await e.screenshot({path:PR+'/ca-topo.png'})}
 // 3) digitar uma CA nova
 const dig=async v=>{await p.fill('.ca input[data-a=caset]',String(v));await p.press('.ca input[data-a=caset]','Tab');await W(250);return p.evaluate(()=>({ca:calc(cc()).ca,caX:cc().caX,shown:document.querySelector('.ca input[data-a=caset]').value}))};
+const a0=await p.evaluate(()=>calc(cc()).ca);
 const a=await dig(12);ok(a.ca==12&&a.shown=='12','digitar 12 deixa a CA em 12 ('+a.ca+', extra '+a.caX+')');
+// 3b) restaurar volta ao valor calculado
+const rs=await p.evaluate(()=>{const r=document.querySelector('.ca [data-a=careset]');return{dis:r.disabled,vis:getComputedStyle(r).visibility,tit:r.title}});
+ok(!rs.dis&&rs.vis=='visible'&&/ajuste/.test(rs.tit),'depois de digitar o ↺ aparece ('+rs.tit+')');
+await p.click('.ca [data-a=careset]');await W(250);
+const rr=await p.evaluate(()=>({ca:calc(cc()).ca,shown:document.querySelector('.ca input[data-a=caset]').value,dis:document.querySelector('.ca [data-a=careset]').disabled}));
+ok(rr.ca==a0&&rr.shown==String(a0)&&rr.dis,'↺ restaura a CA calculada ('+a0+') e se esconde de novo');
+await dig(12);
+// 3c) janela de info
+await p.click('.ca [data-a=cainfo]');await W(250);
+const inf=await p.evaluate(()=>{const m=document.querySelector('.mod');return m?{t:m.textContent,n:m.querySelectorAll('.carw').length,tot:m.querySelector('.carw.tot b').textContent}:null});
+ok(inf&&/Raça/.test(inf.t)&&/Classe/.test(inf.t)&&/Ajuste manual/.test(inf.t)&&/Armadura/.test(inf.t)&&inf.tot=='12','a janela ⓘ mostra raça, classe, armaduras, ajuste manual e total 12');
+if(PR){await p.screenshot({path:PR+'/ca-info.png'})}
+await p.click('.mod [data-a=careset]');await W(250);
+const inf2=await p.evaluate(()=>({m:!!document.querySelector('.mod'),tot:document.querySelector('.mod .carw.tot b').textContent,ca:calc(cc()).ca}));
+ok(inf2.m&&inf2.ca==a0&&inf2.tot==String(a0)&&!/Ajuste manual/.test(await p.evaluate(()=>document.querySelector('.mod').textContent)),'restaurar de dentro da janela atualiza o total e some o ajuste');
+await p.click('.mod [data-a=caix]:not(.mod)');await W(150);
+ok(!(await p.$('.mod')),'o ✕ fecha a janela');
+await p.click('.ca [data-a=cainfo]');await W(150);await p.mouse.click(5,5);await W(150);
+ok(!(await p.$('.mod')),'tocar fora também fecha');
+await dig(12);
 // 4) continua somando equipamentos equipados
 const b=await p.evaluate(()=>{const c=cc();c.armad=[{n:'Couraça',ca:2,on:true}];save();render();return calc(c).ca});
 ok(b==14,'armadura equipada (+2) continua somando: 12 → '+b);
@@ -37,6 +59,24 @@ ok(o=='armas,armad,acess,itens,cons','ordem antiga com "ca" continua funcionando
 for(const tp of ['pet','ini','npc']){const r=await p.evaluate(tp=>{const c=ncT(tp);c.nome='X';S.chars.push(c);S.cur=c.id;ui.tab='geral';render();const i=document.querySelector('.ca input[data-a=caset]');return{ok:!!i,v:i&&+i.value,ca:calc(c).ca}},tp);
  await p.fill('.ca input[data-a=caset]','15');await p.press('.ca input[data-a=caset]','Tab');await W(200);
  const ca=await p.evaluate(()=>calc(cc()).ca);ok(r.ok&&r.v==r.ca&&ca==15,tp+': CA do topo editável ('+r.ca+' → '+ca+')')}
+// 7b) pet: restaurar volta à CA da ficha (não zera a base)
+const pr=await p.evaluate(()=>{const c=ncT('pet');c.nome='P';S.chars.push(c);S.cur=c.id;ui.tab='geral';render();return{base:calc(c).ca,caX:c.caX}});
+await p.fill('.ca input[data-a=caset]','20');await p.press('.ca input[data-a=caset]','Tab');await W(200);
+const pr2=await p.evaluate(()=>({ca:calc(cc()).ca,caX:cc().caX,caM:cc().caM}));
+await p.click('.ca [data-a=careset]');await W(200);
+const pr3=await p.evaluate(()=>({ca:calc(cc()).ca,caX:cc().caX}));
+ok(pr2.ca==20&&pr2.caX==pr.caX&&pr3.ca==pr.base&&pr3.caX==pr.caX,'pet: digitar 20 e restaurar volta à CA da ficha ('+pr.base+' → 20 → '+pr3.ca+')');
+// 7c) jogador na sala: a gaveta da própria ficha também tem ⓘ e ↺
+await p.evaluate(async()=>{ui.view='sala';ui.sr='m';ui.sf=ui.sf||{};ui.sf.nome='Mestre';await criarSala();stopRoom();const code=R.code;const c=persList()[0];S.cur=c.id;
+ R=null;ui.sf={nome:'Ana',cod:code,char:c.id};ui.sr='p';await entrarSala();ui.drw=true;render()});await W(500);
+const gv=await p.evaluate(()=>({ib:!!document.querySelector('#drw .ca [data-a=cainfo]')}));
+if(gv.ib){await p.fill('#drw .ca input[data-a=caset]','11');await p.press('#drw .ca input[data-a=caset]','Tab');await W(250);
+ await p.click('#drw .ca [data-a=cainfo]');await W(250);
+ const gm=await p.evaluate(()=>{const m=document.querySelector('.mod');return m&&m.textContent.includes('De onde vem a CA')&&m.querySelector('.carw.tot b').textContent});
+ ok(gm=='11','gaveta do jogador: ⓘ abre a janela com o total 11 ('+gm+')');
+ await p.click('.mod [data-a=careset]');await W(250);await p.click('.mod button[data-a=caix]');await W(200);
+ ok(await p.evaluate(()=>!document.querySelector('.mod')&&calc(persList()[0]).caB==calc(persList()[0]).ca),'gaveta do jogador: ↺ restaura e a janela fecha');
+}else ok(false,'a gaveta do jogador deveria ter o botão ⓘ');
 // 8) celular
 await p.setViewportSize({width:390,height:800});await W(300);
 const m=await p.evaluate(()=>{const i=document.querySelector('.ca input[data-a=caset]').getBoundingClientRect();return{w:document.documentElement.scrollWidth,vw:innerWidth,iw:Math.round(i.width)}});

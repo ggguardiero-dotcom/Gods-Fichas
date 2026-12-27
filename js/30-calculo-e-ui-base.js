@@ -1,7 +1,7 @@
 /* 30-calculo-e-ui-base — Cálculos de ficha (HP, mana, fé, perícias) e componentes de UI */
 function save(){try{localStorage.setItem(LK('gods'),JSON.stringify(S))}catch(e){try{$('#res').innerHTML='⚠️ Sem espaço no armazenamento do navegador: use imagens menores ou exporte um backup.'}catch(_){}}bkSoon();syncSoon()}
 function sp(o,p,v){const k=p.split('.'),l=k.pop();k.reduce((a,x)=>a[x],o)[l]=v}
-function calc(c){const k=calc0(c),m=c.mod||{};k.hpB=k.hpM;k.mnB=k.mnM;k.feB=k.feM;k.hpM=Math.max(0,k.hpM+(+m.hp||0));k.mnM=Math.max(0,k.mnM+(+m.mn||0));k.feM=Math.max(0,k.feM+(+m.fe||0));return k}
+function calc(c){const k=calc0(c),m=c.mod||{},ky=caKey(c),cm=+c[ky]||0;if(ky=='caM')k.ca+=cm;k.caB=k.ca-cm;k.caM=cm;k.hpB=k.hpM;k.mnB=k.mnM;k.feB=k.feM;k.hpM=Math.max(0,k.hpM+(+m.hp||0));k.mnM=Math.max(0,k.mnM+(+m.mn||0));k.feM=Math.max(0,k.feM+(+m.fe||0));return k}
 const petIco=c=>c.pk=='Invocação'?'🔮':'🐾',petPc=c=>(c.pk=='Invocação'?0:6)+(+c.pcX||0);
 function calcP(c){const tot={};A.forEach(([k])=>tot[k]=(+c.at[k]||0)+(+c.ou[k]||0));const l=Math.max(1,+c.nivel||1);
 return{l,cl:{hp:0,ca:()=>0,sk:[],at:{}},tot,free:[],lv:()=>0,pp:0,esp:0,mes:0,ppT:0,pool:24,used:A.reduce((a,[k])=>a+(+c.at[k]||0),0),lim:11,hpM:Math.max(0,Math.round((+c.hpB||0)+l*5+tot.vig*(+c.hpMul||0))),mnM:Math.max(0,(+c.mnB||0)+Math.floor(tot.int/3)),feM:Math.max(0,(+c.feB||0)+Math.floor(tot.fe/3)),ca:+c.caX||0}}
