@@ -70,4 +70,5 @@ const ext=((/\.([a-z0-9]+)$/i.exec(f.name)||[])[1]||'').toLowerCase(),mime=/^aud
 o.sndf=url.replace(/^data:[^;,]*/,'data:'+mime);o.sndn=xs(f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim(),40)||'Som';o.snd='meu';save();render();say('🔊 Som <b>'+E(o.sndn)+'</b> importado.')}
 /* habilidade usada: toca o som e mostra a imagem para a sala */
 function habFx(h){if(!h)return;const f=fxOf(h),src=imgOk(h.img)?h.img:'';fxGo(f);if(src&&R&&R.role=='p'){showOv(src,HAB_IMG_MS);FXD=Date.now()+HAB_IMG_MS+750}if(f||src)fxBroadcast(f,src)}
-function armaFx(w){habFx(w)}
+/* imagem e som da arma: o 🎲 Dado (início do ataque) sempre toca, como o Usar das habilidades; o 💥 Dano só toca se o Dado dessa arma ainda não foi seguido de um Dano */
+const WFX={};function armaFx(w,k){const id=String((w&&w.n)||''),now=Date.now(),r=WFX[id];if(k=='a'){WFX[id]={t:now,u:false};habFx(w);return}if(r&&!r.u&&now-r.t<60000){r.u=true;return}WFX[id]={t:now,u:true};habFx(w)}

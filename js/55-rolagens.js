@@ -34,15 +34,17 @@ const rfOn=!!rfAsp(h)&&rfAuto(h)&&!!h.rfp,dm=rfOn?String(h.dm)+'+1d'+rfFaces(h.d
 const k=calc(c),at=A.find(x=>x[0]==h.da),av=at?(+(k.tot||{})[h.da]||0):0,sk=(c.tipo||'pers')=='pers'&&h.dp&&skl(c).includes(h.dp)?h.dp:'',sv=sk?(BON[k.lv(sk)]||0):0,mo=modOf(c),ad=ui.adv|0;let alt=null;if(ad){const o2=evalD(dm);if(o2){if(ad>0?o2.t>o.t:o2.t<o.t){alt=o.t;o=o2}else alt=o2.t}}const t=o.t+av+sv+mo,al=alt==null?null:alt+av+sv+mo;
 const parts=[o.dd.length?'('+o.dd.join(', ')+')':'',o.fl?(o.fl>0?'+ ':'− ')+Math.abs(o.fl):'',at?'+ '+at[1]+' '+av:'',sk?'+ '+sk+' '+sv:'',mo?(mo>0?'+ ':'− ')+Math.abs(mo)+' modificador':''].filter(Boolean).join(' '),adN=al==null?'':` <small>${ad>0?'⬆️ vantagem':'⬇️ desvantagem'} (outra rolagem: ${al})</small>`;
 $('#res').innerHTML=quiet?`<b>${E(h.n)}</b>${rfOn?' ⚡':''}: 🎲 ${E(parts)} = <b class="big">${t}</b>${adN}`:`${hkn(h.dk)} — <b>${E(h.n)}</b>${rfOn?' ⚡':''} ${E(dm)}: 🎲 ${E(parts)} = <b class="big">${t}</b>${adN}`;
-logRoll({k:'h',y:quiet?'':h.dk,l:xs(c.nome+' · '+h.n+(rfOn?' ⚡Reforço':''),70),f:quiet?'':xs(dm,30),dd:o.dd.slice(0,40),fl:o.fl,an:at?at[1]:'',av,sk:xs(sk,30),sv,mv:mo,a:ad,al:al==null?0:al,t})}
+logRoll({k:'h',y:quiet?'':h.dk,l:xs(c.nome+' · '+h.n+(rfOn?' ⚡Reforço':''),70),f:quiet?'':xs(dm,30),fc:dieFc(dm),dd:o.dd.slice(0,40),fl:o.fl,an:at?at[1]:'',av,sk:xs(sk,30),sv,mv:mo,a:ad,al:al==null?0:al,t});
+try{dieSum(c.nome,h.n+(rfOn?' ⚡':''),o.dd,dieFc(dm),t,o.fl,at?at[1]:'',av,sk,sv,mo)}catch(e){}}
 /* dado da arma (d50 de ataque, com a animação do dado 3D): soma atributo + perícia da arma e Buff/Debuff, igual ao Teste das habilidades */
 function atkOf(w,c){const k=calc(c),sk=(c.tipo||'pers')=='pers'&&w.dp&&skl(c).includes(w.dp)?w.dp:'',at=A.find(x=>x[0]==(w.da||(sk?dfaS(sk):''))),av=at?(+(k.tot||{})[at[0]]||0):0,sv=sk?(BON[k.lv(sk)]||0):0;
 return{at,av,sk,sv,parts:[at?'+'+av+' '+at[1]:'',sk?'+'+sv+' '+sk:''].filter(Boolean).join(' ')}}
-function rollAtq(w,c){const ch=c||cc();if(!w)return;const o=atkOf(w,ch);
+function rollAtq(w,c){const ch=c||cc();if(!w)return;const o=atkOf(w,ch);armaFx(w,'a');
 return roll(ch.nome+' — '+(w.n||'Arma')+(o.sk?' · '+o.sk:'')+(o.at?' ('+o.at[1]+')':' · Ataque'),o.av+o.sv,ch,(o.at?[[o.at[1],o.av]]:[]).concat(o.sk?[[o.sk,o.sv]]:[]))}
 function rollDmg(w,c){const ch=c||cc(),k=calc(ch),rfOn=+w.rfa>0&&/d\d+/i.test(w.d||'');if(rfOn){const mx=k.mnM,cur=ch.mn??mx;if(cur<1){$('#res').innerHTML=`⚠️ <b>${E(w.n||'Arma')}</b>: Mana insuficiente para o Reforço (você tem ${cur}, custa 1). Cancele o ⚡ ou recupere Mana.`;return}ch.mn=cur-1}
-armaFx(w);const wd=rfOn?String(w.d)+'+1d'+rfFaces(w.d):w.d;if(w.rfa)w.rfa=0;let o=evalD(wd)||{t:0,dd:[],fl:0};
+armaFx(w,'d');const wd=rfOn?String(w.d)+'+1d'+rfFaces(w.d):w.d;if(w.rfa)w.rfa=0;let o=evalD(wd)||{t:0,dd:[],fl:0};
 const at=A.find(x=>x[0]==w.da),av=at?(+(k.tot||{})[w.da]||0):0,sk=(ch.tipo||'pers')=='pers'&&w.dp&&skl(ch).includes(w.dp)?w.dp:'',sv=sk?(BON[k.lv(sk)]||0):0,mo=modOf(ch),ad=ui.adv|0;let alt=null;
 if(ad){const o2=evalD(wd);if(o2){if(ad>0?o2.t>o.t:o2.t<o.t){alt=o.t;o=o2}else alt=o2.t}}const t=o.t+av+sv+mo,al=alt==null?null:alt+av+sv+mo;
 const ds=[o.dd.length?'('+o.dd.join(', ')+')':'',o.fl?(o.fl>0?'+ ':'− ')+Math.abs(o.fl):'',at?'+ '+at[1]+' '+av:'',sk?'+ '+sk+' '+sv:'',mo?(mo>0?'+ ':'− ')+Math.abs(mo)+' modificador':''].filter(Boolean).join(' '),adN=al==null?'':` <small>${ad>0?'⬆️ vantagem':'⬇️ desvantagem'} (outra rolagem: ${al})</small>`;
-$('#res').innerHTML=`<b>${E(w.n||'Dano')}</b>${rfOn?' ⚡ (−1 Mana)':''} ${E(wd)}: 🎲 ${E(ds)} = <b class="big">${t}</b>${adN}`;logRoll({k:'d',l:xs((w.n||'Dano')+(rfOn?' ⚡Reforço':''),60),f:xs(wd,40),dd:o.dd.slice(0,40),fl:o.fl,t,an:at?at[1]:'',av,sk:xs(sk,30),sv,mv:mo,a:ad,al:al==null?0:al})}
+$('#res').innerHTML=`<b>${E(w.n||'Dano')}</b>${rfOn?' ⚡ (−1 Mana)':''} ${E(wd)}: 🎲 ${E(ds)} = <b class="big">${t}</b>${adN}`;logRoll({k:'d',l:xs((w.n||'Dano')+(rfOn?' ⚡Reforço':''),60),f:xs(wd,40),fc:dieFc(wd),dd:o.dd.slice(0,40),fl:o.fl,t,an:at?at[1]:'',av,sk:xs(sk,30),sv,mv:mo,a:ad,al:al==null?0:al});
+try{dieSum(ch.nome,'Dano — '+(w.n||'Arma')+(rfOn?' ⚡':''),o.dd,dieFc(wd),t,o.fl,at?at[1]:'',av,sk,sv,mo)}catch(e){}}

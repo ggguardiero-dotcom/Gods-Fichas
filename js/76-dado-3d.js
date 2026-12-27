@@ -15,8 +15,8 @@ const qa=(ax,an)=>{const s=Math.sin(an/2);return[Math.cos(an/2),ax[0]*s,ax[1]*s,
 const qr=(q,v)=>{const w=q[0],x=q[1],y=q[2],z=q[3],tx=2*(y*v[2]-z*v[1]),ty=2*(z*v[0]-x*v[2]),tz=2*(x*v[1]-y*v[0]);return[v[0]+w*tx+(y*tz-z*ty),v[1]+w*ty+(z*tx-x*tz),v[2]+w*tz+(x*ty-y*tx)]};
 const D=3.6,LIGHT=nz([-.4,.7,.6]);
 /* prepara um dado que vai terminar com a face de número `val` virada para a tela */
-function make(val){const fi=Math.floor(Math.random()*FA.length),lab=[],used=new Set([val]);
-for(let i=0;i<FA.length;i++){if(i==fi){lab.push(val);continue}let x;do{x=1+Math.floor(Math.random()*50)}while(used.has(x));used.add(x);lab.push(x)}
+function make(val,fc){fc=fc||50;const fi=Math.floor(Math.random()*FA.length),lab=[],used=new Set([val]);
+for(let i=0;i<FA.length;i++){if(i==fi){lab.push(val);continue}let x;if(fc>=FA.length){do{x=1+Math.floor(Math.random()*fc)}while(used.has(x));used.add(x)}else x=1+Math.floor(Math.random()*fc);lab.push(x)}
 const f=FA[fi],z=[0,0,1];let ax=cr(f.n,z);const s=Math.hypot(ax[0],ax[1],ax[2]),an=Math.atan2(s,dt(f.n,z));ax=s<1e-6?[1,0,0]:nz(ax);
 const q0=qa(ax,an),u2=qr(q0,f.u),qT=qm(qa([0,0,1],-Math.atan2(u2[1],u2[0])),q0);
 return{val,lab,qT,sa:nz([Math.random()-.5,Math.random()-.5,Math.random()-.5]),turns:(3+Math.random()*2.5)*2*Math.PI,dx:(Math.random()-.5)*60,ph:Math.random()*2}}
@@ -38,23 +38,28 @@ let DQ=[],DBUSY=false;
 /* o = {v: valor do dado que vale, d: [dados rolados], who: quem jogou, sub: texto pequeno, t: total} */
 function dieRoll(o){if(!d3On()||!o||!(+o.v>=1))return;DQ.push(o);if(DQ.length>4)DQ.splice(0,DQ.length-4);if(!DBUSY){DBUSY=true;setTimeout(dieNext,dieDelay())}}
 function dieNext(){const o=DQ.shift();if(!o){DBUSY=false;return}
-const ds=(Array.isArray(o.d)&&o.d.length?o.d.slice(0,2):[o.v]).map(x=>Math.max(1,Math.min(50,+x||1))),n=ds.length,v=Math.max(1,Math.min(50,+o.v)),crit=v==50?1:v==1?-1:0,reduce=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
+const sum=!!o.sum,fc=sum?Math.max(2,Math.min(1000,Math.round(+o.f)||6)):50,ds=(Array.isArray(o.d)&&o.d.length?o.d.slice(0,sum?6:2):[o.v]).map(x=>Math.max(1,Math.min(fc,+x||1))),n=ds.length,v=sum?Math.max(1,Math.round(+o.v)||ds.reduce((a,b)=>a+b,0)):Math.max(1,Math.min(50,+o.v)),crit=sum?0:v==50?1:v==1?-1:0,reduce=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
 let ov=document.getElementById('dieov');if(ov)ov.remove();ov=document.createElement('div');ov.id='dieov';
 const W=250,H=240,dpr=Math.min(2,window.devicePixelRatio||1);
 ov.innerHTML=`<canvas width="${W*n*dpr}" height="${H*dpr}" style="width:${Math.min(W*n,innerWidth-20)}px;height:${H*(Math.min(W*n,innerWidth-20)/(W*n))}px"></canvas><div class="dtx"><small class="dwho"></small><small class="dlb"></small><b class="dv${crit>0?' ok':crit<0?' bad':''}"></b><div class="dps${diePt(o.pt).length?' has':''}"></div><small class="dsb"></small></div>`;
 document.body.appendChild(ov);const cv=ov.querySelector('canvas'),ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
-const dies=ds.map(x=>D3.make(x)),t0=performance.now(),DUR=reduce?1:DIE_MS;let landed=false;
+const dies=ds.map(x=>D3.make(x,fc)),t0=performance.now(),DUR=reduce?1:DIE_MS;let landed=false;
 const pt=diePt(o.pt),total=Number.isFinite(+o.t)?+o.t:null;
-const finish=()=>{landed=true;const who=ov.querySelector('.dwho'),dv=ov.querySelector('.dv'),sb=ov.querySelector('.dsb'),ps=ov.querySelector('.dps'),lb=ov.querySelector('.dlb');who.textContent=(o.who||'Alguém')+' rolou';dv.textContent=v;lb.textContent=pt.length?'dado':'';
-sb.textContent=[o.sub||'',n>1?`${(+o.a>0?'vantagem':'desvantagem')} (${ds.join(', ')})`:'',!pt.length&&total!=null&&total!=v?'total '+total:'',crit>0?'⭐ Crítico!':crit<0?'💀 Falha catastrófica':''].filter(Boolean).join(' · ');ov.classList.add('res');
+const finish=()=>{landed=true;const who=ov.querySelector('.dwho'),dv=ov.querySelector('.dv'),sb=ov.querySelector('.dsb'),ps=ov.querySelector('.dps'),lb=ov.querySelector('.dlb');who.textContent=(o.who||'Alguém')+' rolou';dv.textContent=v;lb.textContent=pt.length?(sum?'dados':'dado'):'';
+sb.textContent=[o.sub||'',sum?(n>1?'dados ('+ds.join(', ')+')':''):n>1?`${(+o.a>0?'vantagem':'desvantagem')} (${ds.join(', ')})`:'',!pt.length&&total!=null&&total!=v?'total '+total:'',crit>0?'⭐ Crítico!':crit<0?'💀 Falha catastrófica':''].filter(Boolean).join(' · ');ov.classList.add('res');
 const tick=(a,b,ms)=>{if(reduce||a==b||!ov.parentNode){dv.textContent=b;return}const t1=performance.now();const f=now=>{if(!ov.parentNode)return;const q=Math.min(1,(now-t1)/ms),e=1-Math.pow(1-q,3);dv.textContent=Math.round(a+(b-a)*e);if(q<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
 let cur=v;pt.forEach((x,i)=>setTimeout(()=>{if(!ov.parentNode)return;const last=i==pt.length-1,to=last&&total!=null?total:cur+x[1],ch=document.createElement('span');ch.className='dp '+(x[1]>0?'up':'dn');ch.innerHTML=`<b>${x[1]>0?'+':'−'}${Math.abs(x[1])}</b> ${E(x[0])}`;ps.appendChild(ch);
 tick(cur,to,DIE_STEP-250);cur=to;dv.classList.remove('pop');void dv.offsetWidth;dv.classList.add('pop');if(last)lb.textContent='total'},reduce?0:DIE_PRE+i*DIE_STEP));
 setTimeout(()=>{ov.classList.add('out');setTimeout(()=>{if(ov.parentNode)ov.remove();dieNext()},650)},pt.length&&!reduce?DIE_HOLD+dieSeq(o.pt):DIE_HOLD)};
 const frame=now=>{if(!ov.parentNode)return;const p=Math.min(1,(now-t0)/DUR);ctx.clearRect(0,0,W*n,H);
-dies.forEach((d,i)=>{const chosen=n==1||d.val==v&&!dies.slice(0,i).some(x=>x.val==v),R=p>=1&&!chosen?60:78;D3.draw(ctx,d,W*(i+.5),H/2,R,p,p>=1&&!chosen?.4:1,p>=1&&chosen,crit)});
+dies.forEach((d,i)=>{const chosen=sum||n==1||d.val==v&&!dies.slice(0,i).some(x=>x.val==v),R=p>=1&&!chosen?60:78;D3.draw(ctx,d,W*(i+.5),H/2,R,p,p>=1&&!chosen?.4:1,p>=1&&chosen,crit)});
 if(p<1)requestAnimationFrame(frame);else if(!landed)finish()};requestAnimationFrame(frame)}
 /* rolagem de outra pessoa vinda do histórico de dados da sala */
-function dieScan(r,first){const seen=R.dseen||(R.dseen=new Set());r.forEach(x=>{if(seen.has(x.id))return;seen.add(x.id);if(first||x.k!='t'||x.p==myPid())return;if(R.role!='m'&&(x.sec||(x.m&&!x.rv)))return;if(Date.now()-(+x.ts||0)>20000)return;
-dieRoll({v:+x.v,d:Array.isArray(x.d)?x.d:[+x.v],a:+x.a||0,t:+x.t,who:xs(x.cn||x.n,30),sub:xs(x.l,60),pt:x.pt})})}
+/* rolagens de dano/cura/barreira (vários dados somados): mostra os dados e depois soma atributo, perícia e fixo, como no teste d50 */
+const dieFc=s=>{let m=0;String(s||'').replace(/\d*d(\d+)/gi,(x,f)=>{m=Math.max(m,+f)});return m||6};
+function dieSum(who,sub,dd,fc,t,fl,an,av,sk,sv,mv){dd=(Array.isArray(dd)?dd:[]).map(x=>Math.round(+x)||0).filter(x=>x>0);if(!dd.length||dd.length>6)return;
+const pt=[[an,av],[sk,sv],['Fixo',fl],[mv>0?'Buff':'Debuff',mv]].filter(x=>x[0]&&(+x[1]||0)).map(x=>[String(x[0]),+x[1]]);
+dieRoll({v:dd.reduce((a,b)=>a+b,0),d:dd,f:fc||6,sum:1,t:+t,who,sub:xs(sub,60),pt})}
+function dieScan(r,first){const seen=R.dseen||(R.dseen=new Set());r.forEach(x=>{if(seen.has(x.id))return;seen.add(x.id);if(first||x.p==myPid())return;const sm=(x.k=='h'||x.k=='d')&&Array.isArray(x.dd)&&x.dd.length;if(x.k!='t'&&!sm)return;if(R.role!='m'&&(x.sec||(x.m&&!x.rv)))return;if(Date.now()-(+x.ts||0)>20000)return;
+if(sm){dieSum(xs(x.cn||x.n,30),x.l,x.dd,x.fc,x.t,x.fl,x.an,x.av,x.sk,x.sv,x.mv);return}dieRoll({v:+x.v,d:Array.isArray(x.d)?x.d:[+x.v],a:+x.a||0,t:+x.t,who:xs(x.cn||x.n,30),sub:xs(x.l,60),pt:x.pt})})}
 (function(){const b=document.getElementById('d3t');if(b)b.classList.toggle('off',!d3On())})();
