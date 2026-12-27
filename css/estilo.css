@@ -204,3 +204,8 @@ label.big2{background:var(--acc);color:var(--bt);border-radius:8px;font-weight:6
 .mvt b{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
 .mvt small{flex:none;font-size:10px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--mut)}
 .mvd{display:flex;flex-direction:column;gap:3px;margin-top:2px;padding-top:8px;border-top:1px dashed var(--line)}.mvd .hkt{display:inline-flex;margin-left:4px;vertical-align:middle}.mvx{display:block;white-space:pre-line}
+/* abas da ficha: grade alinhada, do mesmo jeito do menu do Livro */
+.tabs.ftabs{display:grid;grid-template-columns:repeat(var(--n,7),1fr);gap:6px;overflow:visible;padding-bottom:0;margin:10px 0}
+.ftabs button{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;padding:10px 3px;font-size:13px;text-align:center}.ftabs .tl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:760px){.tabs.ftabs{grid-template-columns:repeat(4,1fr)}.ftabs button{padding:9px 4px}}
+@media(max-width:520px){.ftabs button{flex-direction:column;gap:1px;padding:7px 2px;font-size:11.5px;line-height:1.1}.ftabs .ti{font-size:17px}.ftabs .tl{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}}
