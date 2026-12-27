@@ -16,7 +16,7 @@ await p.evaluate(async()=>{const cv=document.createElement('canvas');cv.width=12
  R=null;ui.sf={nome:'Ana',cod:code,char:c.id};ui.sr='p';await entrarSala();ui.drw=false;window.RP=R;render()});await W(400);
 
 // 1) editor da arma pede atributo e perícia
-await p.evaluate(()=>{R=null;ui.view='';ui.tab='eq';render()});await W(250);
+await p.evaluate(()=>{R=null;ui.view='';ui.tab='eq';ui.eqt='armas';render()});await W(250);
 const ed=await p.evaluate(()=>{const e=[...document.querySelectorAll('.eqr[data-l=armas]')];const q=i=>e[i]&&{at:e[i].querySelector('select[data-b$=".da"]'),sk:e[i].querySelector('select[data-b$=".dp"]'),info:e[i].textContent};
  const a=q(0),b=q(1);return{n:e.length,a0:!!(a&&a.at&&a.sk),atV:a.at.value,skV:a.sk.value,info:/Dano: .*\+/.test(a.info),b0:!!(b&&b.at&&b.sk),skOpts:a.sk.options.length}});
 ok(ed.n==3&&ed.a0&&ed.b0,'cada arma tem os campos "+ Atributo" e "+ Perícia"');
@@ -29,7 +29,7 @@ await shot('1-editor-arma','.eqr[data-l=armas][data-i="0"]');
 
 // 2) rolagem do dano: soma atributo + perícia
 const logs=()=>p.evaluate(()=>{window.LG=[];const o=window.logRoll;if(!window.LGW){window.LGW=1;window.logRoll=function(x){window.LG.push(x);return o.apply(this,arguments)}}});
-await p.evaluate(()=>{R=window.RP;ui.view='';ui.tab='eq';render()});
+await p.evaluate(()=>{R=window.RP;ui.view='';ui.tab='eq';ui.eqt='armas';render()});
 await p.evaluate(()=>{ui.adv=0;const c=cc();c.mb=0;c.md=0;render()});
 await logs();
 const r1=await p.evaluate(()=>{const c=cc(),k=calc(c),w=c.armas[0];const av=+k.tot[w.da]||0,sv=BON[k.lv(w.dp)]||0;rollDmg(w,c);const x=window.LG[window.LG.length-1];return{x,av,sv,html:document.getElementById('res').innerHTML,at:A.find(a=>a[0]==w.da)[1]}});

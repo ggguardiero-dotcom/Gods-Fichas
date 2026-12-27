@@ -13,7 +13,7 @@ case'rollsk':{const at=ui.sa[d.n]||d.g;roll(d.n+' ('+A.find(x=>x[0]==at)[1]+')',
 case'd50':roll('d50',0);return;
 case'd100':rollFree(100);return;
 case'd3t':{const on=!d3On();setLS('gods-d3d',on?'1':'0');const b=eid('d3t');if(b)b.classList.toggle('off',!on);$('#res').innerHTML=on?'🧊 Dado 3D ligado.':'🧊 Dado 3D desligado.';return}
-case'tab':{const ts=tabsFor(c).map(x=>x[0]),a=ts.indexOf(ui.tab),b=ts.indexOf(d.t);ui.tanim=(a>=0&&b>a)?'l':(a>=0&&b>=0&&b<a)?'r':'';ui.tab=d.t;break}
+case'eqt':ui.eqt=d.t;break;case'tab':{const ts=tabsFor(c).map(x=>x[0]),a=ts.indexOf(ui.tab),b=ts.indexOf(d.t);ui.tanim=(a>=0&&b>a)?'l':(a>=0&&b>=0&&b<a)?'r':'';ui.tab=d.t;break}
 case'cbask':if(cbOk())cbAsk();return;
 case'cbstart':if(cbOk())cbStart();return;
 case'cbnext':if(cbOk())cbNext();return;

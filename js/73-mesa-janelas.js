@@ -105,7 +105,6 @@ sd={sec:s,id:e.pointerId,sy:e.clientY+scrollY,cy:e.clientY,top:s.getBoundingClie
 document.addEventListener('pointermove',e=>{if(sd&&e.pointerId===sd.id){sd.cy=e.clientY;sdUpd()}});
 const endSd=e=>{if(!sd||(e&&e.pointerId!==sd.id))return;cancelAnimationFrame(sd.raf);const s=sd.sec;s.classList.remove('lift');s.style.transform='';const par=s.parentNode;sd=null;
 if(par&&par.dataset&&par.dataset.rg!=null){const c=cc(),o=[...par.children].filter(x=>x.dataset&&x.dataset.ri!=null).map(x=>+x.dataset.ri),pos=o.slice().sort((a,b)=>a-b);if(c&&o.some((v,i)=>v!==pos[i])){const old=c.rel.slice();pos.forEach((p,j)=>{c.rel[p]=old[o[j]]});save();render();return}}
-else if(par){const c=cc(),o=[...par.children].filter(x=>x.dataset&&x.dataset.sec).map(x=>x.dataset.sec);if(c&&o.length==EQ_DEF.length){c.eqOrd=o;save()}}
 if(rdirty&&!rActive()){rdirty=false;render()}};
 document.addEventListener('pointerup',endSd);document.addEventListener('pointercancel',endSd);
 const endDg=e=>{if(!dg||(e&&e.pointerId!==dg.id))return;const ri=dg.rz&&dg.o.t=='img';dg=null;save();if(ri||(rdirty&&!rActive())){rdirty=false;render()}};

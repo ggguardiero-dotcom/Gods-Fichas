@@ -15,7 +15,7 @@ const s=await p.evaluate(async()=>{const c=nc('pers');c.nome='Maga';c.nivel=5;S.
  c.hab=[{t:'Arcana',n:'Bola de Fogo',e:'Fogo',lim:30,b:{[Object.keys(COST.A)[0]]:4},d:'',ef:'',o:1,snd:'fogo',img},{t:'Arcana',n:'Sem Nada',e:'',lim:30,b:{[Object.keys(COST.A)[0]]:4},d:'',ef:'',o:0}];
  c.armas=[{n:'Espada',d:'1d8',x:'',img:'',snd:'espada'}];ui.view='';ui.tab='hab';ui.hi=0;render();
  const a=document.querySelector('select[data-b="hab.0.snd"]');const r1={hab:!!a,val:a&&a.value,opts:a&&a.options.length};
- ui.tab='eq';render();const w=document.querySelector('select[data-b="armas.0.snd"]');r1.arma=!!w;r1.wv=w&&w.value;return r1});
+ ui.tab='eq';ui.eqt='armas';render();const w=document.querySelector('select[data-b="armas.0.snd"]');r1.arma=!!w;r1.wv=w&&w.value;return r1});
 ok(s.hab&&s.val=='fogo'&&s.opts>=21,'habilidade: seletor de som ('+s.opts+' opções)');
 ok(s.arma&&s.wv=='espada','arma: seletor de som');
 // 3) sala: mestre cria, jogador A usa a habilidade
@@ -52,7 +52,7 @@ ok(mst.ov&&mst.tocou.includes('fogo'),'o mestre também vê e ouve quando um jog
 // 7) habilidade sem som nem imagem não envia nada; arma envia só o som
 const sem=await p.evaluate(async code=>{document.getElementById('shov')&&document.getElementById('shov').remove();await dbx('DELETE','salas/'+code+'/show');window.TOC=[];R=window.RA;const c=cc()||S.chars[0];S.cur=c.id;c.mn=calc(c).mnM;ui.hi=1;ui.view='';ui.tab='hab';render();
  document.querySelector('[data-a=usar][data-i="1"]').click();await new Promise(r=>setTimeout(r,300));const s1=await dbx('GET','salas/'+code+'/show');
- ui.tab='eq';render();document.querySelector('[data-a=rolld][data-i="0"]').click();await new Promise(r=>setTimeout(r,400));const s2=await dbx('GET','salas/'+code+'/show');return{s1,s2,tocou:TOC.slice()}},sala);
+ ui.tab='eq';ui.eqt='armas';render();document.querySelector('[data-a=rolld][data-i="0"]').click();await new Promise(r=>setTimeout(r,400));const s2=await dbx('GET','salas/'+code+'/show');return{s1,s2,tocou:TOC.slice()}},sala);
 ok(!sem.s1,'habilidade sem som e sem imagem não envia nada');
 ok(sem.s2&&sem.s2.s=='espada'&&!sem.s2.i&&sem.tocou.includes('espada'),'arma: toca o som e avisa a sala (sem imagem)');
 // 8) mestre usando habilidade: jogadores veem, mestre não vê a própria imagem
@@ -89,7 +89,7 @@ ok(rx.some(x=>x.startsWith('run:ataque forte:true')),'outro jogador baixa e toca
 const up=await p.evaluate(async code=>{R=window.RA;const c=S.chars[0];c.mn=calc(c).mnM;const a=await dbx('GET','salas/'+code+'/sons');document.querySelector('[data-a=usar][data-i="1"]').click();await new Promise(r=>setTimeout(r,400));const b=await dbx('GET','salas/'+code+'/sons');return[Object.keys(a).length,Object.keys(b).length]},sala);
 ok(up[0]==1&&up[1]==1,'o mesmo arquivo é enviado à sala uma vez só');
 // arma e remoção
-await p.evaluate(()=>{R=null;ui.tab='eq';render()});await W(200);
+await p.evaluate(()=>{R=null;ui.tab='eq';ui.eqt='armas';render()});await W(200);
 await (await p.$('input[data-a=fxfile][data-t=arma][data-i="0"]')).setInputFiles({name:'golpe.wav',mimeType:'audio/wav',buffer:wav(3000)});await W(400);
 ok(await p.evaluate(()=>{const w=S.chars[0].armas[0];return w.snd=='meu'&&w.sndn=='golpe'}),'arma: importa o som também');
 await p.evaluate(()=>document.querySelector('[data-a=fxdel][data-t=arma][data-i="0"]').click());await W(300);

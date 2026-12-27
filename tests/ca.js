@@ -9,8 +9,8 @@ const p=await br.newPage({viewport:{width:1000,height:800}});p.on('pageerror',e=
 await p.goto(URL+'#teste=ca');await W(500);
 await p.evaluate(()=>{const c=persList()[0];c.nome='Mobios';S.cur=c.id;ui.view='';ui.tab='eq';render()});await W(300);
 // 1) o cartão de CA sumiu da aba Equipamentos
-const eq=await p.evaluate(()=>({secs:[...document.querySelectorAll('#eqs .sec')].map(s=>s.dataset.sec),txt:document.getElementById('eqs').textContent.includes('Classe de Armadura'),extra:!!document.querySelector('[data-b=caX]')}));
-ok(eq.secs.join()=='armad,acess,armas,itens,cons'&&!eq.txt&&!eq.extra,'aba Equipamentos sem o cartão "Classe de Armadura" ('+eq.secs.join(', ')+')');
+const eq=await p.evaluate(()=>({tabs:[...document.querySelectorAll('#eqs .eqtabs button')].map(b=>b.dataset.t),txt:document.getElementById('eqs').textContent.includes('Classe de Armadura'),extra:!!document.querySelector('[data-b=caX]')}));
+ok(eq.tabs.join()=='armad,acess,armas,itens,cons'&&!eq.txt&&!eq.extra,'aba Equipamentos sem o cartão "Classe de Armadura" (sub-abas: '+eq.tabs.join(', ')+')');
 // 2) CA do topo é um campo editável com a explicação
 const t=await p.evaluate(()=>{const i=document.querySelector('.ca input[data-a=caset]');return{ok:!!i,v:i&&i.value,ca:calc(cc()).ca,tip:i&&i.parentElement.title,cls:i&&i.className}});
 ok(t.ok&&+t.v==t.ca,'a CA do topo é um campo com o valor calculado ('+t.v+')');
@@ -52,9 +52,9 @@ const z=await dig(0);ok(z.ca==0,'0 é aceito');
 const n=await dig(-5);ok(n.ca==0&&n.shown=='0','valor negativo vira 0');
 const e=await p.evaluate(()=>{const i=document.querySelector('.ca input[data-a=caset]');i.value='';i.dispatchEvent(new Event('change',{bubbles:true}));return{ca:calc(cc()).ca,shown:document.querySelector('.ca input[data-a=caset]').value}});
 ok(e.ca==0&&e.shown=='0','campo vazio não muda a CA');
-// 6) fichas antigas com a ordem guardada incluindo "ca"
-const o=await p.evaluate(()=>{const c=cc();c.eqOrd=['ca','armas','armad','acess','itens','cons'];save();ui.tab='eq';render();return[...document.querySelectorAll('#eqs .sec')].map(s=>s.dataset.sec).join()});
-ok(o=='armas,armad,acess,itens,cons','ordem antiga com "ca" continua funcionando ('+o+')');
+// 6) fichas antigas com a ordem de cartões guardada continuam abrindo
+const o=await p.evaluate(()=>{const c=cc();c.eqOrd=['ca','armas','armad','acess','itens','cons'];save();ui.tab='eq';render();return document.querySelector('#eqs .eqpane').dataset.sec});
+ok(o=='armad','ficha com ordem antiga de cartões abre normalmente ('+o+')');
 // 7) pet e inimigo
 for(const tp of ['pet','ini','npc']){const r=await p.evaluate(tp=>{const c=ncT(tp);c.nome='X';S.chars.push(c);S.cur=c.id;ui.tab='geral';render();const i=document.querySelector('.ca input[data-a=caset]');return{ok:!!i,v:i&&+i.value,ca:calc(c).ca}},tp);
  await p.fill('.ca input[data-a=caset]','15');await p.press('.ca input[data-a=caset]','Tab');await W(200);
