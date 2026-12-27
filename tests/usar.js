@@ -18,11 +18,11 @@ ok(/\+ 🎲/.test(lbl[0])&&!/🎲/.test(lbl[1])&&/\+ 🎲/.test(lbl[2]),'botão 
 // 1) habilidade com rolagem: gasta e lança
 const r1=await p.evaluate(async()=>{const c=cc();const antes=c.mn;const nl=(window.RL=[]);const o=window.logRoll;window.logRoll=function(x){nl.push(x);return o.apply(this,arguments)};
  ui.hi=0;render();document.querySelector('[data-a=usar][data-i="0"]').click();await new Promise(r=>setTimeout(r,200));window.logRoll=o;
- const h=document.getElementById('res').innerHTML;return{antes,depois:cc().mn,html:h,rolls:nl.map(x=>({k:x.k,y:x.y,f:x.f,an:x.an,sk:x.sk,t:x.t}))}});
+ const h=document.getElementById('res').innerHTML;return{antes,depois:cc().mn,html:h,rolls:nl.map(x=>({k:x.k,y:x.y,f:x.f,pt:(x.pt||[]).map(q=>q[0]),b:x.b,t:x.t}))}});
 ok(r1.depois<r1.antes,'gastou Mana ('+r1.antes+' → '+r1.depois+')');
-ok(/usada: −/.test(r1.html)&&/🎲/.test(r1.html)&&/class="big"/.test(r1.html),'resultado mostra o uso e a rolagem juntos');
+ok(/usada: −/.test(r1.html)&&/d50/.test(r1.html)&&/class="big"/.test(r1.html),'resultado mostra o uso e o d50 juntos');
 ok(!/Dano|2d6/.test(r1.html.split('<br>').slice(1).join('<br>')),'ao usar, a rolagem mostra só o nome da habilidade (sem "Dano" nem a fórmula)');
-ok(r1.rolls.length==1&&r1.rolls[0].k=='h'&&!r1.rolls[0].y&&!r1.rolls[0].f&&!!r1.rolls[0].an&&!!r1.rolls[0].sk,'rolagem registrada sem tipo/fórmula, com atributo ('+r1.rolls[0].an+') e perícia ('+r1.rolls[0].sk+')');
+ok(r1.rolls.length==1&&r1.rolls[0].k=='t'&&r1.rolls[0].pt.length>=1,'Usar rola um d50 de teste (não o dano), somando atributo e perícia ('+r1.rolls[0].pt.join(' + ')+')');
 // 2) sem rolagem configurada: só gasta
 const r2=await p.evaluate(async()=>{const antes=cc().mn;const nl=[];const o=window.logRoll;window.logRoll=function(x){nl.push(x);return o.apply(this,arguments)};
  ui.hi=1;render();document.querySelector('[data-a=usar][data-i="1"]').click();await new Promise(r=>setTimeout(r,200));window.logRoll=o;return{antes,depois:cc().mn,rolls:nl.length,html:document.getElementById('res').innerHTML}});

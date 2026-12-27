@@ -51,14 +51,14 @@ const te=await p.evaluate(async()=>{const c=cc(),h=c.hab[1],k=calc(c),sk=skl(c).
  out.lbl=document.querySelector('[data-a=usar][data-i="1"]').textContent;out.btn=(document.querySelector('[data-a=rollh][data-i="1"]')||{}).textContent;
  h.dp=sk;r=await usar();out.skill=r.length&&r[0].b==k.tot[A[3][0]]+BON[k.lv(sk)];
  h.da='';r=await usar();out.soSk=r.length&&r[0].b==k.tot[dfaS(sk)]+BON[k.lv(sk)];
- h.dk='ud';h.da=A[3][0];h.dp='';h.dm='1d6';r=await usar();out.dano=r.length&&r[0].k=='h';
+ h.dk='ud';h.da=A[3][0];h.dp='';h.dm='1d6';r=await usar();out.dano=r.length&&r[0].k=='t'&&r.length==1;
  window.logRoll=o;return out});
 ok(te.nada==0,'Buff/Controle sem atributo nem perícia escolhidos: não rola');
 ok(te.attr&&/d50/.test(te.txt),'com atributo escolhido: Usar rola d50 + atributo');
 ok(/🎲/.test(te.lbl)&&/Teste d50/.test(te.btn||''),'botão Usar e botão "Teste d50" aparecem quando há atributo/perícia');
 ok(te.skill,'atributo + perícia: soma os dois ao d50');
 ok(te.soSk,'só perícia: usa o atributo padrão da perícia');
-ok(te.dano,'se tiver Dano junto, continua rolando o dado da habilidade');
+ok(te.dano,'se tiver Dano junto, o Usar continua rolando só o d50 (o dano fica no 🎲 Efeito)');
 // com Dano/Cura/Barreira junto: dado obrigatório
 const dd=await p.evaluate(async()=>{const c=cc(),h=c.hab[1];h.dk='uc';h.dm='';h.o=1;ui.hi=1;render();await new Promise(r=>setTimeout(r,100));
  const aviso=document.getElementById('app').textContent.includes('precisam do dado'),campos=!!document.querySelector('input[data-b="hab.1.dm"]');

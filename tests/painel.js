@@ -51,6 +51,13 @@ ok(r4.dep<r4.antes&&/usa/.test(r4.h1)&&/class="big"/.test(r4.h1),'Usar gasta Man
 ok(!/Dano|2d6/.test(r4.h1.split('<br>').slice(1).join('<br>')),'rolagem do Usar mostra só o nome');
 ok(/Dano/.test(r4.h2)&&/2d6/.test(r4.h2),'Efeito mostra Dano e a fórmula');
 ok(!/class="big"/.test(r4.h3),'habilidade sem dado: Usar só gasta o custo');
+// 5b) Usar = d50 + atributo + perícia (animado); Efeito = dados do dano/cura (animados)
+const r5b=await p.evaluate(async()=>{const c=ppChar();c.mn=calc(c).mnM;ui.pgs='h:0';ui.adv=0;render();const q=[];const od=window.dieRoll;window.dieRoll=o=>q.push(o);const nl=[];const ol=window.logRoll;window.logRoll=function(o){nl.push(o);return ol.apply(this,arguments)};
+ document.querySelector('[data-a=pu][data-i="0"]').click();await new Promise(r=>setTimeout(r,150));const u={n:q.length,sum:q[0]&&q[0].sum,v:q[0]&&q[0].v,pt:q[0]&&q[0].pt.map(x=>x[0]),k:nl[0]&&nl[0].k};
+ document.querySelector('[data-a=wrh][data-i="0"]').click();await new Promise(r=>setTimeout(r,150));const e={n:q.length,sum:q[1]&&q[1].sum,nd:q[1]&&q[1].d.length,k:nl[1]&&nl[1].k};
+ window.dieRoll=od;window.logRoll=ol;return{u,e}});
+ok(r5b.u.n==1&&!r5b.u.sum&&r5b.u.v>=1&&r5b.u.v<=50&&r5b.u.k=='t'&&r5b.u.pt.length>=1,'▶ Usar rola o d50 + atributo + perícia com o dado animado ('+r5b.u.pt.join(' + ')+')');
+ok(r5b.e.n==2&&r5b.e.sum==1&&r5b.e.nd==2&&r5b.e.k=='h','🎲 Efeito rola os dados do dano (2d6) com o dado animado');
 // 6) ajuste de vida pelo painel
 const r5=await p.evaluate(async()=>{const antes=ppChar().hp;document.querySelector('.pn.me [data-a=wq][data-k=hp][data-v="-1"]').click();await new Promise(r=>setTimeout(r,150));return{antes,dep:ppChar().hp}});
 ok(r5.dep==r5.antes-1,'botões −1/+1 ajustam a Vida pelo painel');

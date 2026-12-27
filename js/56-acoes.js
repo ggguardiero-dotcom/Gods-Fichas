@@ -179,7 +179,7 @@ case'wopen':if(S.chars.some(x=>x.id==d.cid)){S.cur=d.cid;ui.view='';ui.tab='gera
 case'wq':{const t=S.chars.find(x=>x.id==d.cid);if(t)adjC(t,d.k,v);break}
 case'wm':{const t=S.chars.find(x=>x.id==d.cid),e=eid('wv-'+d.cid+'-'+d.k),n=Math.round(Math.abs(+(e&&e.value)||0));if(!t||!n)return;adjC(t,d.k,n*(+d.s));break}
 case'caset':{const v=el.value===''?NaN:Math.round(+el.value);if(Number.isFinite(v)){const y=caKey(c);c[y]=(+c[y]||0)+(Math.max(0,v)-k.ca)}break}case'careset':c[caKey(c)]=0;break;case'cainfo':ui.cai=1;break;case'caix':ui.cai=0;break;
-case'wu':usarW(d);break;case'ppsel':case'ppdd':case'ppr':case'pu':case'ppadv':return ppAct(el,d);
+case'wu':{const t=S.chars.find(x=>x.id==d.cid),h=t&&t.hab[+d.i];if(!h)break;const key=habInfo(h).mile?'fe':'mn',antes=t[key];usarW(d);if(t[key]!==antes&&hkRoll(h)){const um=$('#res').innerHTML;rollUse(t,+d.i);$('#res').innerHTML=um+'<br>'+$('#res').innerHTML}break}case'ppsel':case'ppdd':case'ppr':case'pu':case'ppadv':return ppAct(el,d);
 case'wsk':{const t=S.chars.find(x=>x.id==d.cid),s=el.value;if(!t||!s)return;const kk=calc(t),at=A.find(([a])=>SK[a].split(',').includes(s))||A[0];roll(t.nome+' — '+s+' ('+at[1]+')',kk.tot[at[0]]+BON[kk.lv(s)],t,[[at[1],kk.tot[at[0]]],[s,BON[kk.lv(s)]]]);el.value='';return}
 case'hfile':{const f=el.files[0],s=$('#hst');if(!f)return;if(f.size>2e6){if(s)s.textContent='❌ Arquivo grande demais (máx. 2 MB).';return}const r=new FileReader();r.onload=()=>{const t=String(r.result||'').replace(/^﻿/,'').trim();if(!t){if(s)s.textContent='❌ O arquivo está vazio ou não é texto.';return}const had=!!(c.hist&&c.hist.trim());c.hist=had?c.hist.replace(/\s+$/,'')+'\n\n'+t:t;save();render();const m=$('#hst');if(m)m.textContent=had?'✅ Texto adicionado ao final da história.':'✅ História importada.'};r.onerror=()=>{if(s)s.textContent='❌ Não consegui ler o arquivo.'};r.readAsText(f);return}
 case'adjm':{const mx={hp:k.hpM,mn:k.mnM,fe:k.feM}[d.k],n=Math.round(Math.abs(+$('#v'+d.k).value||0));if(!n)return;hpApply(c,d.k,n*(+d.s),mx);break}
@@ -187,6 +187,6 @@ case'usar':{const h=c.hab[d.i],mile=h.t=='Milagre',key=mile?'fe':'mn',mx=mile?k.
 if(cur<custo){$('#res').innerHTML=`⚠️ <b>${E(h.n)}</b>: ${rn} insuficiente (você tem ${cur}, custa ${custo}).`;return}
 c[key]=cur-custo;habFx(h);const rfN=rfAsp(h),rfOn=!!rfN&&!mile;if(rfOn){h.rfp=1;if(!rfAuto(h)){h.rf='';h.rfp=0}}const um=`✨ <b>${E(h.n)}</b>${rfOn?' com Reforço ⚡ ('+E(rfN)+')':''} usada: −${custo} ${rn} (restam ${c[key]}/${mx})`;$('#res').innerHTML=um;
 /* se a habilidade tem rolagem configurada (dado + atributo + perícia), lança junto com o uso */
-if(hkRoll(h)){rollHab(c,+d.i,true);$('#res').innerHTML=um+'<br>'+$('#res').innerHTML}break}
+if(hkRoll(h)){rollUse(c,+d.i);$('#res').innerHTML=um+'<br>'+$('#res').innerHTML}break}
 case'snd':try{localStorage.setItem('gods-mute',rMuted()?'0':'1')}catch(e){}if(!rMuted()){uClick()}break;case'theme':thOpen();return
 }save();render()}

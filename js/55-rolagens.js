@@ -39,6 +39,9 @@ try{dieSum(c.nome,h.n+(rfOn?' ⚡':''),o.dd,dieFc(dm),t,o.fl,at?at[1]:'',av,sk,s
 /* dado da arma (d50 de ataque, com a animação do dado 3D): soma atributo + perícia da arma e Buff/Debuff, igual ao Teste das habilidades */
 function atkOf(w,c){const k=calc(c),sk=(c.tipo||'pers')=='pers'&&w.dp&&skl(c).includes(w.dp)?w.dp:'',at=A.find(x=>x[0]==(w.da||(sk?dfaS(sk):''))),av=at?(+(k.tot||{})[at[0]]||0):0,sv=sk?(BON[k.lv(sk)]||0):0;
 return{at,av,sk,sv,parts:[at?'+'+av+' '+at[1]:'',sk?'+'+sv+' '+sk:''].filter(Boolean).join(' ')}}
+/* ▶ Usar da habilidade: d50 + atributo + perícia da habilidade (com a animação do dado). O efeito (dano, cura, barreira) é rolado à parte no 🎲 Efeito */
+function rollUse(c,i){const h=c&&c.hab[i];if(!h||!hkRoll(h))return;const o=atkOf(h,c);
+roll(c.nome+' — '+h.n+(o.sk?' · '+o.sk:'')+(o.at?' ('+o.at[1]+')':' · Uso'),o.av+o.sv,c,(o.at?[[o.at[1],o.av]]:[]).concat(o.sk?[[o.sk,o.sv]]:[]))}
 function rollAtq(w,c){const ch=c||cc();if(!w)return;const o=atkOf(w,ch);armaFx(w,'a');
 return roll(ch.nome+' — '+(w.n||'Arma')+(o.sk?' · '+o.sk:'')+(o.at?' ('+o.at[1]+')':' · Ataque'),o.av+o.sv,ch,(o.at?[[o.at[1],o.av]]:[]).concat(o.sk?[[o.sk,o.sv]]:[]))}
 function rollDmg(w,c){const ch=c||cc(),k=calc(ch),rfOn=+w.rfa>0&&/d\d+/i.test(w.d||'');if(rfOn){const mx=k.mnM,cur=ch.mn??mx;if(cur<1){$('#res').innerHTML=`⚠️ <b>${E(w.n||'Arma')}</b>: Mana insuficiente para o Reforço (você tem ${cur}, custa 1). Cancele o ⚡ ou recupere Mana.`;return}ch.mn=cur-1}
