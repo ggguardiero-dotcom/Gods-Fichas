@@ -162,6 +162,23 @@ ok(await p.evaluate(()=>{const t=document.querySelector('#app .top');return !!t&
 ok(await p.evaluate(()=>{const b=[...document.querySelectorAll('#app [data-a=sala]')];return b.length==1&&/Voltar à ficha/.test(b[0].textContent)&&!!b[0].closest('.top')&&![...document.querySelectorAll('.hdr button')].some(x=>/Voltar à ficha/.test(x.textContent))}),'sala do jogador: o botão do topo é "← Voltar à ficha" e o botão repetido do cabeçalho foi removido');
 ok(await p.evaluate(()=>{const t=document.querySelector('#app .top'),b=[...document.querySelectorAll('#app [data-a=sout]')];return b.length==1&&b[0].closest('.top')===t&&b[0].previousElementSibling.dataset.a=='sala'&&/Sair da sala/.test(b[0].textContent)}),'sala do jogador: "Sair da sala" fica no topo, ao lado do "Voltar à ficha"');
 ok(await p.evaluate(()=>!document.querySelector('.hdr [data-a=drw]')&&document.querySelectorAll('#app [data-a=drw]').length==1&&/Minha ficha/.test(document.querySelector('#app .drwh').textContent)),'sala do jogador: botão "Minha ficha" do cabeçalho removido; fica só a aba lateral');
+// botão de som único (mestre + interface) na barra do topo
+ok(await p.evaluate(()=>document.querySelectorAll('#app [data-a=spop]').length==1&&!!document.querySelector('#app .top [data-a=spop]')&&!document.querySelector('.hdr [data-a=spop]')&&!document.querySelector('#app .top [data-a=snd]')),'sala do jogador: um só botão de som, na barra do topo');
+await p.evaluate(()=>{localStorage.setItem('gods-mute','0');ui.smute=false;ui.pvol=1;ui.spop=false;render()});await W(150);
+await p.click('#smb');await W(200);
+const sp=await p.evaluate(()=>{const o=document.querySelector('.spo');return{aberto:!!o,mestre:!!(o&&o.querySelector('[data-a=smute]')),vol:!!(o&&o.querySelector('#pvol')),inter:!!(o&&o.querySelector('[data-a=snd]')),dentro:o&&(r=>r.left>=0&&r.right<=innerWidth+1)(o.getBoundingClientRect())}});
+ok(sp.aberto&&sp.mestre&&sp.vol&&sp.inter&&sp.dentro,'o botão abre um painel com mudo e volume dos sons do mestre e o liga/desliga dos sons da interface '+JSON.stringify(sp));
+await p.click('.spo [data-a=snd]');await W(200);
+const s2=await p.evaluate(()=>({mute:localStorage.getItem('gods-mute'),aberto:!!document.querySelector('.spo'),ico:document.getElementById('smb').textContent}));
+ok(s2.mute=='1'&&s2.aberto&&s2.ico=='🔊','desligar os sons da interface mantém o painel aberto e o ícone segue 🔊 enquanto os do mestre estão ligados '+JSON.stringify(s2));
+await p.click('.spo [data-a=smute]');await W(200);
+ok(await p.evaluate(()=>ui.smute===true&&document.getElementById('smb').textContent=='🔇'),'com os dois mutados o ícone vira 🔇');
+await p.click('.spo [data-a=snd]');await W(200);
+ok(await p.evaluate(()=>localStorage.getItem('gods-mute')=='0'&&document.getElementById('smb').textContent=='🔊'),'religar a interface volta o ícone para 🔊');
+await p.evaluate(()=>{ui.smute=false;ui.spop=true;render()});await W(150);
+await p.evaluate(()=>{const e=document.getElementById('pvol');e.value=0;e.dispatchEvent(new Event('input',{bubbles:true}))});
+ok(await p.evaluate(()=>ui.pvol===0&&document.getElementById('smb').textContent=='🔊'),'volume do mestre em zero não muda o ícone se a interface está ligada');
+await p.evaluate(()=>{ui.pvol=1;ui.spop=false;render()});await W(100);
 ok(await p.evaluate(()=>{const t=document.querySelector('#app .top'),b=t.querySelector('button').getBoundingClientRect();return b.top>=12&&parseFloat(getComputedStyle(t).paddingTop)>=10}),'sala do jogador: espaço acima da barra do topo (botões não colam na borda da tela)');
 ok(errs.length==0,'sem erros de JavaScript '+errs.join('; '));
 await br.close();console.log(falhas?'FALHOU':'TUDO OK');process.exit(falhas?1:0)})()
