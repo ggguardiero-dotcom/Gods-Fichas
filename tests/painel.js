@@ -160,5 +160,6 @@ await p.setViewportSize({width:390,height:800});await W(300);
 ok(await p.evaluate(()=>{const e=document.querySelector('.pn.me [data-a=pmv]');return !!e&&document.querySelector('.pgrid').firstElementChild.classList.contains('me')}),'celular: controles das janelas disponíveis, painel em primeiro');
 ok(await p.evaluate(()=>{const t=document.querySelector('#app .top');return !!t&&!/Sala online/.test(t.textContent)&&!!t.querySelector('[data-a=sala]')}),'sala do jogador: título "Sala online" removido da barra do topo');
 ok(await p.evaluate(()=>{const b=[...document.querySelectorAll('#app [data-a=sala]')];return b.length==1&&/Voltar à ficha/.test(b[0].textContent)&&!!b[0].closest('.top')&&![...document.querySelectorAll('.hdr button')].some(x=>/Voltar à ficha/.test(x.textContent))}),'sala do jogador: o botão do topo é "← Voltar à ficha" e o botão repetido do cabeçalho foi removido');
+ok(await p.evaluate(()=>{const t=document.querySelector('#app .top'),b=[...document.querySelectorAll('#app [data-a=sout]')];return b.length==1&&b[0].closest('.top')===t&&b[0].previousElementSibling.dataset.a=='sala'&&/Sair da sala/.test(b[0].textContent)}),'sala do jogador: "Sair da sala" fica no topo, ao lado do "Voltar à ficha"');
 ok(errs.length==0,'sem erros de JavaScript '+errs.join('; '));
 await br.close();console.log(falhas?'FALHOU':'TUDO OK');process.exit(falhas?1:0)})()
