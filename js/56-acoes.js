@@ -52,7 +52,7 @@ case'hg':ui.hanim=(+d.i>(ui.hi||0))?'l':(+d.i<(ui.hi||0))?'r':'';ui.hi=+d.i;brea
 case'pmv':case'phid':case'pshow':case'pdef':return pjAct(d);
 case'fxp':{const o=d.t=='hab'?c.hab[+d.i]:c.armas[+d.i];fxGo(fxOf(o));return}
 case'fxfile':{const f=el.files&&el.files[0];fxImport(f,d.t,+d.i);return}
-case'fxdel':{const o=d.t=='hab'?c.hab[+d.i]:c.armas[+d.i];if(o){o.sndf='';o.sndn='';if(o.snd=='meu')o.snd=''}break}
+case'fxdel':{const o=d.t=='hab'?c.hab[+d.i]:c.armas[+d.i];if(o){o.sndf='';o.sndn='';delete o.sndg;if(o.snd=='meu')o.snd=''}break}
 case'tg':{const h=c.hab[d.i];h.o=h.o?0:1;break}
 case'hkt':{const h=c.hab[+d.i];if(h){const on=new Set(hkl(h.dk).map(x=>x[0]));on.has(d.k)?on.delete(d.k):on.add(d.k);h.dk=HK.map(x=>x[0]).filter(x=>on.has(x)).join('')}break}
 case'delh':ui.cf={t:'delh',i:d.i};break;
