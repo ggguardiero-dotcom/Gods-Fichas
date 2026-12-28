@@ -158,5 +158,6 @@ await p.evaluate(()=>{const c=ppChar();c.mb=0;c.md=0;c.hab.pop();ui.adv=0;save()
 // celular: setas continuam e a ordem é respeitada
 await p.setViewportSize({width:390,height:800});await W(300);
 ok(await p.evaluate(()=>{const e=document.querySelector('.pn.me [data-a=pmv]');return !!e&&document.querySelector('.pgrid').firstElementChild.classList.contains('me')}),'celular: controles das janelas disponíveis, painel em primeiro');
+ok(await p.evaluate(()=>{const t=document.querySelector('#app .top');return !!t&&!/Sala online/.test(t.textContent)&&!!t.querySelector('[data-a=sala]')}),'sala do jogador: título "Sala online" removido da barra do topo');
 ok(errs.length==0,'sem erros de JavaScript '+errs.join('; '));
 await br.close();console.log(falhas?'FALHOU':'TUDO OK');process.exit(falhas?1:0)})()
